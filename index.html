@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8b0000">
+<title>🍽️ BARAKA RESTAURANT - Mwanza</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%238b0000'/%3E%3Ctext x='50' y='65' text-anchor='middle' fill='white' font-size='50' font-family='Arial'%3E🍽️%3C/text%3E%3C/svg%3E">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#faf6ef;color:#333;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+header{background:linear-gradient(135deg,#8b0000,#c41e3a);color:#fff;padding:12px 20px;box-shadow:0 3px 10px rgba(0,0,0,.2);position:sticky;top:0;z-index:100}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{font-size:1.3rem;cursor:pointer}
+nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+nav button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:20px;cursor:pointer;font-size:.82rem;transition:.2s;position:relative}
+nav button:hover,nav button.active{background:#fff;color:#8b0000;font-weight:bold}
+nav .nav-badge{position:absolute;top:-4px;right:-4px;background:#ffd700;color:#8b0000;border-radius:50%;width:18px;height:18px;font-size:.7rem;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.user-badge{background:#ffd700;color:#8b0000;padding:5px 12px;border-radius:20px;font-size:.82rem;font-weight:bold}
+.container{max-width:1200px;margin:20px auto;padding:0 15px;width:100%}
+.page{display:none}.page.active{display:block}
+h2{color:#8b0000;margin-bottom:15px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px}
+.category-card{background:#fff;border-radius:12px;padding:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.category-card h3{color:#8b0000;margin-bottom:12px;border-bottom:2px solid #f0e0e0;padding-bottom:8px;font-size:1.05rem}
+.item-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed #eee}
+.item-row:last-child{border:none}
+.item-thumb{width:60px;height:60px;border-radius:8px;object-fit:cover;background:#f0e0e0;flex-shrink:0}
+.item-info{flex:1}
+.item-info b{color:#222}.item-info small{color:#888;display:block;font-size:.75rem;margin-top:2px}
+.item-info .price{color:#c41e3a;font-weight:bold;font-size:.9rem}
+.btn-add{background:#8b0000;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:bold;font-size:.85rem}
+.btn-add:hover{background:#c41e3a}
+.cart-panel{position:fixed;right:0;top:0;height:100vh;width:400px;max-width:100%;background:#fff;box-shadow:-4px 0 15px rgba(0,0,0,.15);transform:translateX(100%);transition:.3s;z-index:200;display:flex;flex-direction:column}
+.cart-panel.open{transform:translateX(0)}
+.cart-header{background:#8b0000;color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.cart-close{background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer}
+.cart-body{flex:1;overflow-y:auto;padding:15px}
+.cart-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;gap:8px}
+.qty-controls{display:flex;align-items:center;gap:5px}
+.qty-btn{background:#eee;border:none;width:24px;height:24px;border-radius:50%;cursor:pointer;font-weight:bold}
+.cart-footer{padding:15px;border-top:2px solid #eee;background:#fff;max-height:65vh;overflow-y:auto}
+.total-row{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:bold;margin-bottom:10px;color:#8b0000}
+.total-row.sub{font-size:.9rem;color:#666;font-weight:normal;margin-bottom:4px}
+.cart-footer input,.cart-footer select,.cart-footer textarea{width:100%;padding:8px;margin-bottom:6px;border:1px solid #ccc;border-radius:6px;font-size:.88rem;font-family:inherit}
+.cart-footer label{font-size:.8rem;color:#666;display:block;margin-bottom:3px;font-weight:bold}
+.cart-footer textarea{resize:vertical;min-height:55px}
+.btn-pay{width:100%;background:linear-gradient(135deg,#8b0000,#c41e3a);color:#fff;border:none;padding:12px;border-radius:8px;font-size:1rem;font-weight:bold;cursor:pointer;margin-top:8px}
+.cart-fab{position:fixed;bottom:25px;right:25px;background:#8b0000;color:#fff;border:none;width:64px;height:64px;border-radius:50%;font-size:1.6rem;cursor:pointer;box-shadow:0 4px 15px rgba(139,0,0,.4);z-index:150}
+.cart-fab .badge{position:absolute;top:-3px;right:-3px;background:#ffd700;color:#8b0000;border-radius:50%;width:24px;height:24px;font-size:.75rem;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.delivery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px}
+.delivery-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:center;position:relative}
+.delivery-photo{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #8b0000;margin-bottom:10px}
+.delivery-card h4{color:#8b0000;margin-bottom:6px}
+.delivery-card p{color:#666;font-size:.9rem;margin-bottom:10px}
+.status-dot{position:absolute;top:15px;right:15px;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:bold;color:#fff}
+.dot-free{background:#4caf50}.dot-busy{background:#ff9800}
+.call-btn{display:inline-block;background:#4caf50;color:#fff;padding:8px 16px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:.9rem}
+.track-box{background:#fff;padding:25px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);max-width:650px;margin:0 auto}
+.track-box input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin-bottom:10px}
+.btn-primary{background:#8b0000;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:.9rem}
+.btn-primary:hover{background:#c41e3a}
+.order-details{margin-top:20px;padding:15px;background:#f9f4f0;border-radius:8px;border-left:5px solid #8b0000}
+.status-badge{display:inline-block;padding:4px 12px;border-radius:15px;font-size:.85rem;font-weight:bold;color:#fff}
+.status-pending{background:#ff9800}.status-preparing{background:#2196f3}.status-ready{background:#9c27b0}.status-on-the-way{background:#e91e63}.status-completed{background:#4caf50}.status-unpaid{background:#c41e3a}
+.timeline{margin:15px 0}
+.timeline-item{display:flex;gap:10px;padding:8px 0;align-items:center}
+.timeline-item.done{color:#4caf50;font-weight:bold}
+.timeline-item:not(.done){color:#bbb}
+.timeline-icon{width:28px;height:28px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.timeline-item.done .timeline-icon{background:#4caf50;color:#fff}
+.notif-banner{background:#fff3cd;border-left:5px solid #ffc107;padding:12px;border-radius:8px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start}
+.notif-banner.on-way{background:#ffe0e6;border-left-color:#e91e63;font-weight:bold}
+.notif-banner small{color:#888;font-size:.75rem}
+.chat-container{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);max-width:650px;margin:0 auto;overflow:hidden}
+.chat-box{padding:15px;height:420px;overflow-y:auto;background:#fafafa}
+.msg{padding:10px 14px;border-radius:12px;margin-bottom:10px;max-width:80%;line-height:1.5;word-wrap:break-word;font-size:.92rem}
+.msg.user{background:#8b0000;color:#fff;margin-left:auto;border-bottom-right-radius:3px}
+.msg.ai{background:#e9ecef;color:#333;border-bottom-left-radius:3px}
+.msg.restaurant{background:#d1ecf1;color:#0c5460;border-bottom-left-radius:3px}
+.msg small{display:block;font-size:.7rem;opacity:.7;margin-top:3px}
+.chat-input-area{display:flex;padding:10px;border-top:1px solid #eee}
+.chat-input-area input{flex:1;padding:10px;border:1px solid #ccc;border-radius:20px;margin-right:8px}
+.chat-input-area button{background:#8b0000;color:#fff;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;font-weight:bold}
+.quick-replies{display:flex;gap:6px;flex-wrap:wrap;padding:0 15px 10px}
+.quick-replies button{background:#f0e0e0;color:#8b0000;border:1px solid #d4b0b0;padding:6px 12px;border-radius:15px;font-size:.8rem;cursor:pointer;font-weight:bold}
+.pos-card{background:#fff;padding:15px;margin-bottom:12px;border-radius:8px;border-left:5px solid #8b0000;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.pos-card.completed{opacity:.6;border-left-color:#888}
+.pos-card.unpaid{border-left-color:#c41e3a;background:#fff5f5}
+.pos-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pos-actions button{padding:6px 12px;font-size:.82rem;border:none;border-radius:6px;cursor:pointer;color:#fff;font-weight:bold}
+.bg-blue{background:#2196f3}.bg-green{background:#4caf50}.bg-gray{background:#777}.bg-red{background:#c41e3a}.bg-orange{background:#ff9800}.bg-purple{background:#9c27b0}
+.admin-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:15px}
+.admin-card h3{color:#8b0000;margin-bottom:12px;border-bottom:2px solid #f0e0e0;padding-bottom:8px}
+.upload-row{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee;flex-wrap:wrap}
+.upload-row img{width:50px;height:50px;border-radius:8px;object-fit:cover;background:#f0e0e0}
+.upload-row .info{flex:1;min-width:120px}
+.file-label{background:#8b0000;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:.82rem;display:inline-block}
+.file-label input{display:none}
+.btn-sm{padding:6px 12px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:.82rem;color:#fff}
+.btn-save{background:#4caf50}.btn-edit{background:#2196f3}.btn-del{background:#c41e3a}
+.form-group{margin-bottom:10px}
+.form-group label{display:block;font-size:.82rem;color:#666;font-weight:bold;margin-bottom:3px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:.88rem;font-family:inherit}
+footer{background:#8b0000;color:#fff;padding:25px 20px;margin-top:30px}
+.footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.footer-inner h4{margin-bottom:10px;color:#ffd700}
+.footer-inner p{font-size:.9rem;line-height:1.6;opacity:.9}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);background:#4caf50;color:#fff;padding:14px 24px;border-radius:8px;z-index:999;transition:.4s;font-weight:bold;max-width:90%;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.error{background:#c41e3a}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:190;display:none}
+.overlay.show{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-content{background:#fff;padding:25px;border-radius:15px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;position:relative}
+.modal-close{position:absolute;top:10px;right:15px;background:none;border:none;font-size:1.5rem;cursor:pointer;color:#888}
+.auth-tabs{display:flex;gap:6px;margin-bottom:15px;flex-wrap:wrap}
+.auth-tabs button{flex:1;padding:8px;border:none;background:#eee;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:bold;min-width:65px}
+.auth-tabs button.active{background:#8b0000;color:#fff}
+.auth-form input,.auth-form select{width:100%;padding:10px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px}
+.auth-form button{width:100%;padding:11px;background:#8b0000;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:.95rem}
+.form-hint{font-size:.78rem;color:#888;margin-bottom:10px;line-height:1.4}
+.warning-box{background:#fff3cd;border-left:4px solid #ffc107;padding:10px;font-size:.82rem;color:#856404;margin-bottom:12px;border-radius:4px}
+.account-card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:15px}
+.account-card h3{color:#8b0000;margin-bottom:12px}
+.order-history-item{background:#f9f4f0;padding:12px;border-radius:8px;margin-bottom:10px;border-left:4px solid #8b0000}
+.stars{color:#ffc107;font-size:1.5rem;user-select:none}
+.stars span{cursor:pointer;margin:0 3px}
+.msg-thread{background:#f9f4f0;padding:12px;border-radius:8px;margin-bottom:10px;border-left:4px solid #8b0000}
+.msg-thread.unread{border-left-color:#ff9800;background:#fff8e1}
+.msg-thread p{font-size:.88rem;margin:4px 0;line-height:1.4}
+.delivery-zone-row{display:flex;gap:8px;padding:8px;border-bottom:1px solid #eee;align-items:center;flex-wrap:wrap}
+
+/* PAYMENT NUMBERS */
+.pay-method-card{background:#f9f4f0;border:2px solid #ddd;border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.pay-method-card:hover{border-color:#8b0000}
+.pay-method-card.selected{border-color:#8b0000;background:#fff5f5;box-shadow:0 0 0 2px #8b0000}
+.pay-method-card b{color:#8b0000;font-size:.95rem}
+.pay-method-card .num{font-family:monospace;font-size:1.05rem;color:#333;font-weight:bold;margin-top:4px}
+.pay-method-card small{color:#666;font-size:.78rem}
+.pay-instructions{background:#e3f2fd;border-left:4px solid #2196f3;padding:12px;border-radius:8px;font-size:.85rem;line-height:1.6;margin-top:10px;color:#0c5460}
+.pay-instructions b{color:#0c5460}
+
+/* FLOATING AI */
+.ai-fab{position:fixed;bottom:100px;right:25px;background:#2196f3;color:#fff;border:none;width:56px;height:56px;border-radius:50%;font-size:1.5rem;cursor:pointer;box-shadow:0 4px 15px rgba(33,150,243,.5);z-index:150}
+.float-chat{position:fixed;bottom:0;right:0;width:380px;max-width:100%;height:70vh;max-height:520px;background:#fff;border-top-left-radius:15px;border-top-right-radius:15px;box-shadow:0 -4px 20px rgba(0,0,0,.2);z-index:210;display:none;flex-direction:column}
+.float-chat.open{display:flex}
+.float-chat-header{background:linear-gradient(135deg,#2196f3,#1565c0);color:#fff;padding:12px 15px;border-top-left-radius:15px;border-top-right-radius:15px;display:flex;justify-content:space-between;align-items:center}
+.float-chat-header button{background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer}
+.float-chat-body{flex:1;overflow-y:auto;padding:12px;background:#fafafa}
+.float-chat-input{display:flex;padding:8px;border-top:1px solid #eee}
+.float-chat-input input{flex:1;padding:8px;border:1px solid #ccc;border-radius:20px;margin-right:6px;font-size:.9rem}
+.float-chat-input button{background:#2196f3;color:#fff;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:bold}
+
+@media (max-width:600px){.cart-panel{width:100%}header h1{font-size:1.05rem}.float-chat{width:100%;height:75vh}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1 onclick="goPage('menu')">🍽️ BARAKA RESTAURANT</h1>
+    <nav>
+      <button data-page="menu" class="active">Menyu</button>
+      <button data-page="delivery">🛵 Delivery</button>
+      <button data-page="track">📦 Fuatilia</button>
+      <button data-page="chat">🤖 AI</button>
+      <button data-page="messages" id="messagesBtn" style="display:none">💬 Wasiliana<span class="nav-badge" id="msgBadge" style="display:none">0</span></button>
+      <button data-page="account" id="accountBtn" style="display:none">👤 Akaunti<span class="nav-badge" id="notifBadge" style="display:none">0</span></button>
+      <button data-page="driver-dash" id="driverBtn" style="display:none">🚴 Oda Zangu</button>
+      <button data-page="pos" id="posBtn" style="display:none">🖥️ POS</button>
+      <button data-page="admin" id="adminBtn" style="display:none">⚙️ Admin<span class="nav-badge" id="adminMsgBadge" style="display:none">0</span></button>
+      <button onclick="openAuth()" id="loginBtn">🔐 Ingia</button>
+      <button onclick="logout()" id="logoutBtn" style="display:none">🚪 Toka</button>
+      <span class="user-badge" id="userBadge" style="display:none"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+<div class="page active" id="page-menu">
+  <h2>Menyu Yetu</h2>
+  <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<div class="page" id="page-delivery">
+  <h2>🛵 Timu Yetu ya Delivery</h2>
+  <p style="margin-bottom:15px;color:#666">🟢 = Yupo huru | 🟠 = Yupo kazini</p>
+  <div class="delivery-grid" id="deliveryGrid"></div>
+</div>
+
+<div class="page" id="page-track">
+  <h2>📦 Fuatilia Oda Yako</h2>
+  <div class="track-box">
+    <input id="trackInput" placeholder="Weka namba ya oda (BRK-20251207-1234)">
+    <button class="btn-primary" onclick="trackOrder()">Tafuta Oda</button>
+    <div id="trackResult"></div>
+  </div>
+</div>
+
+<div class="page" id="page-chat">
+  <h2>🤖 Msaidizi wa AI</h2>
+  <div class="chat-container">
+    <div class="chat-box" id="chatBox">
+      <div class="msg ai">Karibu Baraka Restaurant Mwanza! 🍽️ Mimi ni msaidizi wako. Uliza kuhusu:<br>🍽️ Menyu na bei<br>🛵 Delivery<br>💳 Malipo<br>🕐 Masaa<br>Au jambo lolote! 😊</div>
+    </div>
+    <div class="quick-replies">
+      <button onclick="quickChat('Nini bei za vyakula?')">💰 Bei</button>
+      <button onclick="quickChat('Mnadeliver wapi?')">🛵 Delivery</button>
+      <button onclick="quickChat('Mnafungua saa ngapi?')">🕐 Masaa</button>
+      <button onclick="quickChat('Nataka chakula cha bei nafuu')">🍽️ Bei nafuu</button>
+      <button onclick="quickChat('Mlipaji wa M-Pesa ni nini?')">💳 Malipo</button>
+    </div>
+    <div class="chat-input-area">
+      <input id="chatInput" placeholder="Uliza kitu..." onkeypress="if(event.key==='Enter')sendChat()">
+      <button onclick="sendChat()">Tuma</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-messages">
+  <h2>💬 Wasiliana Nasi</h2>
+  <div style="max-width:650px;margin:0 auto">
+    <div style="background:#fff;padding:15px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+      <p style="font-size:.9rem;color:#666">📞 <b>0795271575</b> · ✉️ <b>bjuma5644@gmail.com</b></p>
+    </div>
+    <div class="chat-container">
+      <div class="chat-box" id="customerMsgBox"></div>
+      <div class="chat-input-area">
+        <input id="customerMsgInput" placeholder="Andika ujumbe..." onkeypress="if(event.key==='Enter')sendCustomerMessage()">
+        <button onclick="sendCustomerMessage()">Tuma</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-account"><h2>👤 Akaunti Yangu</h2><div id="accountContent"></div></div>
+<div class="page" id="page-driver-dash"><h2>🚴 Oda Zangu</h2><div id="driverDash"></div></div>
+
+<div class="page" id="page-pos">
+  <h2>🖥️ POS - Oda Zote</h2>
+  <div style="margin-bottom:15px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn-primary" onclick="renderPOS()">🔄 Sasisha</button>
+    <button class="btn-primary" style="background:#777" onclick="clearOrders()">🗑️ Futa Zote</button>
+  </div>
+  <div id="posList"></div>
+</div>
+
+<div class="page" id="page-admin">
+  <h2>⚙️ Admin Panel</h2>
+
+  <div class="admin-card">
+    <h3>👥 Wateja Wote</h3>
+    <div id="customersList"></div>
+  </div>
+
+  <div class="admin-card">
+    <h3>🚚 Gharama za Delivery</h3>
+    <div id="deliveryZonesList"></div>
+  </div>
+
+  <div class="admin-card">
+    <h3>🍽️ Usimamizi wa Menyu</h3>
+    <div style="margin-bottom:15px;padding:12px;background:#f9f4f0;border-radius:8px">
+      <h4 style="margin-bottom:10px;color:#8b0000">➕ Ongeza Chakula Kipya</h4>
+      <div class="form-group"><label>Jina</label><input id="newFoodName" placeholder="Ugali Kuku"></div>
+      <div class="form-group"><label>Bei (TZS)</label><input id="newFoodPrice" type="number" placeholder="7000"></div>
+      <div class="form-group"><label>Maelezo</label><input id="newFoodDesc" placeholder="Ugali na kuku"></div>
+      <div class="form-group"><label>Kundi</label><select id="newFoodCat"></select></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-primary" onclick="addFood()">Ongeza</button>
+        <button class="btn-primary" style="background:#2196f3" onclick="addNewCategory()">➕ Kundi Jipya</button>
+      </div>
+    </div>
+    <div id="foodManageList"></div>
+  </div>
+
+  <div class="admin-card"><h3>📸 Picha za Vyakula</h3><div id="foodUploads"></div></div>
+
+  <div class="admin-card">
+    <h3>💬 Ujumbe <span class="status-badge" id="adminMsgCount" style="display:none;background:#ff9800">0</span></h3>
+    <div id="messagesInbox"></div>
+  </div>
+
+  <div class="admin-card">
+    <h3>🛵 Madereva</h3>
+    <div id="deliveryAdmin"></div>
+    <div style="margin-top:15px;padding-top:15px;border-top:1px solid #eee">
+      <h4 style="margin-bottom:10px">➕ Ongeza Dereva</h4>
+      <input id="newDriverName" placeholder="Jina" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+      <input id="newDriverPhone" placeholder="Simu" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+      <select id="newDriverRegion" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px"></select>
+      <input id="newDriverPass" placeholder="Password" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+      <button class="btn-primary" onclick="addDriver()">Ongeza</button>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <h3>🏪 Maelezo ya Mgahawa</h3>
+    <input id="restName" placeholder="Jina" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <input id="restAddress" placeholder="Anwani" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <input id="restPhone" placeholder="Simu" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <input id="restEmail" placeholder="Email" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <input id="restHours" placeholder="Masaa" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <button class="btn-primary" onclick="saveRestaurant()">Hifadhi</button>
+  </div>
+
+  <div class="admin-card">
+    <h3>📱 Namba za Malipo</h3>
+    <p style="color:#666;font-size:.85rem;margin-bottom:12px">Namba hizi zinaonekana kwa mteja wakati wa malipo.</p>
+    <div id="payNumbersList"></div>
+  </div>
+
+  <div class="admin-card">
+    <h3>🔑 Password ya Admin</h3>
+    <input id="oldAdminPass" type="password" placeholder="Ya sasa" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <input id="newAdminPass" type="password" placeholder="Mpya" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <button class="btn-primary" onclick="changeAdminPass()">Badilisha</button>
+  </div>
+</div>
+</main>
+
+<footer><div class="footer-inner" id="footerInfo"></div></footer>
+
+<button class="ai-fab" onclick="toggleFloatChat()">🤖</button>
+<button class="cart-fab" onclick="toggleCart()">🛒<span class="badge" id="cartBadge">0</span></button>
+
+<div class="float-chat" id="floatChat">
+  <div class="float-chat-header">
+    <div><b>🤖 Msaidizi wa Baraka</b><br><small style="opacity:.9">Uko tayari kukusaidia</small></div>
+    <button onclick="toggleFloatChat()">×</button>
+  </div>
+  <div class="float-chat-body" id="floatChatBody">
+    <div class="msg ai">Karibu! 🍽️ Naweza kukusaidia kuhusu menyu, bei, delivery, au malipo. Uliza tu! 😊</div>
+  </div>
+  <div class="float-chat-input">
+    <input id="floatChatInput" placeholder="Uliza..." onkeypress="if(event.key==='Enter')sendFloatChat()">
+    <button onclick="sendFloatChat()">Tuma</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header"><h3>🛒 Oda Yako</h3><button class="cart-close" onclick="toggleCart()">×</button></div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-footer">
+    <div class="total-row sub"><span>Chakula:</span><span>TZS <span id="foodAmt">0</span></span></div>
+    <div class="total-row sub"><span>Extras:</span><span>TZS <span id="extrasAmt">0</span></span></div>
+    <div class="total-row sub"><span>🚚 Delivery:</span><span>TZS <span id="deliveryAmt">0</span></span></div>
+    <div class="total-row" style="border-top:1px solid #ddd;padding-top:8px"><span>JUMLA:</span><span>TZS <span id="totalAmt">0</span></span></div>
+    <label>👤 Jina</label><input id="custName" placeholder="Jina kamili">
+    <label>📱 Simu</label><input id="custPhone" placeholder="07XXXXXXXX">
+    <label>📍 Mkoa</label><select id="custRegion" onchange="updateDeliveryFee()"><option value="">-- Chagua --</option></select>
+    <label>🏘️ Wilaya</label><input id="custDistrict" placeholder="Ilemela">
+    <label>🛣️ Mtaa</label><input id="custStreet" placeholder="Mtaa wa...">
+    <label>🏠 Nyumba</label><input id="custHouse" placeholder="Namba">
+    <label>📌 Alama</label><input id="custLandmark" placeholder="Karibu na...">
+    <label>📝 Maelezo</label><textarea id="custNotes" placeholder="Rangi, ghorofa..."></textarea>
+    <label>🌶️ Pilipili</label>
+    <select id="spiceLevel">
+      <option>Bila pilipili</option><option>Pilipili kidogo</option>
+      <option selected>Pilipili wastani</option><option>Pilipili nyingi</option>
+      <option>Pilipili kali sana 🔥</option>
+    </select>
+    <label>➕ Extras</label><div id="extrasList" style="margin-bottom:8px"></div>
+    <label>🚫 Ondoa</label><div id="removesList" style="margin-bottom:8px"></div>
+    <label>💬 Maombi Maalum</label><textarea id="specialRequest" placeholder="Pakua chakula kingi..."></textarea>
+    <label>💳 Chagua Namba ya Malipo</label>
+    <div id="payMethodsList"></div>
+    <div id="payInstructions"></div>
+    <div id="txnIdBox" style="display:none">
+      <label>🔢 Namba ya Muamala (Transaction ID)</label>
+      <input id="txnId" placeholder="Mfano: MP12345678">
+    </div>
+    <button class="btn-pay" onclick="payNow()">💳 Weka Oda & Maliza</button>
+  </div>
+</div>
+
+<div class="modal" id="successModal">
+  <div class="modal-content" style="text-align:center">
+    <h2 style="color:#4caf50;font-size:2rem">✅</h2>
+    <h3 style="color:#4caf50;margin-bottom:10px">Oda Yako Imepokelewa!</h3>
+    <p style="margin-bottom:10px">Namba ya kufuatilia:</p>
+    <div style="background:#f0f0f0;padding:10px;border-radius:8px;font-family:monospace;font-size:1.1rem;font-weight:bold;color:#8b0000;margin-bottom:12px" id="successOrderNum"></div>
+    <div id="successPaymentMsg" style="background:#fff3cd;padding:12px;border-radius:8px;font-size:.85rem;color:#856404;margin-bottom:15px;text-align:left"></div>
+    <button class="btn-primary" onclick="closeSuccess()">Sawa</button>
+  </div>
+</div>
+
+<div class="modal" id="authModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeAuth()">×</button>
+    <h2 style="color:#8b0000;margin-bottom:15px;text-align:center">🔐 Karibu Baraka</h2>
+    <div class="auth-tabs">
+      <button data-tab="clogin" class="active">Mteja</button>
+      <button data-tab="cregister">Jisajili</button>
+      <button data-tab="dlogin">Dereva</button>
+      <button data-tab="alogin">Admin</button>
+    </div>
+    <div class="auth-form" id="tab-clogin">
+      <input id="cloginPhone" placeholder="Namba ya simu">
+      <input id="cloginPass" type="password" placeholder="Password">
+      <button onclick="customerLogin()">Ingia</button>
+      <p style="text-align:center;margin-top:8px;font-size:.8rem;color:#8b0000;cursor:pointer" onclick="forgotPassword()">Umesahau password?</p>
+    </div>
+    <div class="auth-form" id="tab-cregister" style="display:none">
+      <input id="cregName" placeholder="Jina kamili">
+      <input id="cregPhone" placeholder="Namba ya simu">
+      <input id="cregPass" type="password" placeholder="Password (4+ herufi)">
+      <select id="cregRegion"><option value="">-- Mkoa --</option></select>
+      <input id="cregDistrict" placeholder="Wilaya">
+      <input id="cregStreet" placeholder="Mtaa">
+      <button onclick="customerRegister()">Jisajili</button>
+    </div>
+    <div class="auth-form" id="tab-dlogin" style="display:none">
+      <input id="dloginPhone" placeholder="Namba">
+      <input id="dloginPass" type="password" placeholder="Password">
+      <button onclick="driverLogin()">Ingia</button>
+    </div>
+    <div class="auth-form" id="tab-alogin" style="display:none">
+      <div class="warning-box">🔒 Admin tu. Password ya kwanza: <b>admin123</b></div>
+      <input id="aloginPass" type="password" placeholder="Password">
+      <button onclick="adminLogin()">Ingia</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="assignModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeAssign()">×</button>
+    <h3 style="color:#8b0000;margin-bottom:12px">🛵 Chagua Dereva</h3>
+    <p id="assignOrderInfo" style="margin-bottom:12px;font-size:.9rem;color:#666"></p>
+    <div id="freeDriversList"></div>
+  </div>
+</div>
+
+<div class="modal" id="ratingModal">
+  <div class="modal-content" style="text-align:center">
+    <h2>⭐</h2>
+    <h3 style="color:#8b0000;margin-bottom:10px">Oda Imekamilika!</h3>
+    <p style="margin-bottom:15px">Toa rating:</p>
+    <div class="stars" id="ratingStars">
+      <span onclick="setRating(1)">★</span><span onclick="setRating(2)">★</span>
+      <span onclick="setRating(3)">★</span><span onclick="setRating(4)">★</span>
+      <span onclick="setRating(5)">★</span>
+    </div>
+    <textarea id="ratingComment" placeholder="Maoni (si lazima)" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:12px 0;min-height:70px"></textarea>
+    <button class="btn-primary" onclick="submitRating()">Tuma</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA ====================
+const MIKOA = ["Arusha","Dar es Salaam","Dodoma","Geita","Iringa","Kagera","Katavi","Kigoma","Kilimanjaro","Lindi","Manyara","Mara","Mbeya","Morogoro","Mtwara","Mwanza","Njombe","Pemba Kaskazini","Pemba Kusini","Pwani","Rukwa","Ruvuma","Shinyanga","Simiyu","Singida","Songwe","Tabora","Tanga","Unguja Kaskazini","Unguja Kusini","Unguja Mjini Magharibi"];
+
+const DEFAULT_PAYMENT_NUMBERS = [
+  {id:"halotel", provider:"Halotel (HaloPesa)", number:"0639121575", name:"BARAKA M JUMA", display:"BARAKA RESTAURANT"},
+  {id:"vodacom", provider:"M-Pesa (Vodacom)", number:"0743721575", name:"BARAKA M JUMA", display:"BARAKA RESTAURANT"},
+  {id:"mix", provider:"Mix by Yas (Tigo)", number:"0716964058", name:"BARAKA M JUMA", display:"BARAKA RESTAURANT"},
+  {id:"airtel", provider:"Airtel Money", number:"0691772761", name:"BARAKA M JUMA", display:"BARAKA RESTAURANT"}
+];
+
+const DEFAULT_DELIVERY_ZONES = {
+  "zone_local": {name:"Mwanza Jijini", cost:2000, regions:["Mwanza"]},
+  "zone_near": {name:"Mikoa Jirani", cost:5000, regions:["Geita","Simiyu","Shinyanga","Mara","Kagera"]},
+  "zone_mid": {name:"Mikoa ya Kati", cost:8000, regions:["Arusha","Dodoma","Tabora","Singida","Kigoma","Manyara","Kilimanjaro"]},
+  "zone_far": {name:"Mikoa Mbali & Visiwani", cost:12000, regions:["Dar es Salaam","Mbeya","Iringa","Njombe","Songwe","Rukwa","Katavi","Ruvuma","Lindi","Mtwara","Morogoro","Pwani","Tanga","Pemba Kaskazini","Pemba Kusini","Unguja Kaskazini","Unguja Kusini","Unguja Mjini Magharibi"]}
+};
+
+const DEFAULT_MENU = {
+  "Wali & Ugali":[{"id":1,"name":"Wali Maharage","price":2500,"desc":"Wali na maharage ya nazi"},{"id":2,"name":"Ugali Samaki","price":5000,"desc":"Ugali na samaki wa kukaanga"},{"id":3,"name":"Ugali Nyama","price":4500,"desc":"Ugali na nyama ya ng'ombe"}],
+  "Vitafunwa":[{"id":4,"name":"Chips Mayai","price":3500,"desc":"Chips zilizokaangwa na mayai"},{"id":5,"name":"Mishkaki","price":1000,"desc":"Mishkaki ya nyama"},{"id":6,"name":"Kachori","price":500,"desc":"Kachori za viazi"}],
+  "Wali Mahususi":[{"id":7,"name":"Pilau Kuku","price":7000,"desc":"Pilau na kuku wa kupaka"},{"id":8,"name":"Biryani","price":8000,"desc":"Biryani ya nyama"},{"id":9,"name":"Wali Nazi Samaki","price":6000,"desc":"Wali wa nazi na samaki"}],
+  "Vinywaji":[{"id":10,"name":"Soda","price":1000,"desc":"Coca, Fanta, Sprite"},{"id":11,"name":"Juice ya Embe","price":2000,"desc":"Juice fresh"},{"id":12,"name":"Maji","price":500,"desc":"Maji ya chupa"}]
+};
+
+const EXTRAS = [
+  {"id":"pilipili","name":"Extra Pilipili","price":200},{"id":"maji","name":"Extra Maji","price":500},
+  {"id":"sauce","name":"Extra Sauce","price":300},{"id":"mkate","name":"Extra Mkate","price":500},
+  {"id":"ketchup","name":"Extra Ketchup","price":200}
+];
+const REMOVES = ["Bila vitunguu","Bila nyanya","Bila pilipili","Bila sauce","Bila mafuta mengi"];
+
+const DEFAULT_DRIVERS = [
+  {id:1,name:"Juma Hassan",phone:"0712345678",region:"Mwanza",password:"1234",photo:null,status:"free",currentOrder:null},
+  {id:2,name:"Amina Said",phone:"0754987654",region:"Mwanza",password:"1234",photo:null,status:"free",currentOrder:null}
+];
+
+const DEFAULT_RESTAURANT = {
+  name:"BARAKA RESTAURANT", address:"Ilemela, Mwanza - Tanzania",
+  phone:"0795271575", email:"bjuma5644@gmail.com",
+  hours:"Kila siku: 11:00 AM - 11:00 PM"
+};
+
+// ==================== STORAGE ====================
+const LS = {
+  get:(k,def)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch{return def}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+};
+
+function loadMenu(){return LS.get("baraka_menu",DEFAULT_MENU)}
+function saveMenu(m){LS.set("baraka_menu",m)}
+function loadCustomers(){return LS.get("baraka_customers",[])}
+function saveCustomers(c){LS.set("baraka_customers",c)}
+function loadDrivers(){return LS.get("baraka_drivers",DEFAULT_DRIVERS)}
+function saveDrivers(d){LS.set("baraka_drivers",d)}
+function loadRestaurant(){return LS.get("baraka_restaurant",DEFAULT_RESTAURANT)}
+function saveRestaurantData(r){LS.set("baraka_restaurant",r)}
+function getAdminPass(){return LS.get("baraka_admin_pass","admin123")}
+function setAdminPass(p){LS.set("baraka_admin_pass",p)}
+function getFoodPhotos(){return LS.get("baraka_food_photos",{})}
+function saveFoodPhotos(p){LS.set("baraka_food_photos",p)}
+function getOrders(){return LS.get("baraka_orders",[])}
+function saveOrders(o){LS.set("baraka_orders",o)}
+function getSession(){return LS.get("baraka_session",null)}
+function setSession(s){s?LS.set("baraka_session",s):localStorage.removeItem("baraka_session")}
+function getMessages(){return LS.get("baraka_messages",[])}
+function saveMessages(m){LS.set("baraka_messages",m)}
+function loadDeliveryZones(){return LS.get("baraka_delivery_zones",DEFAULT_DELIVERY_ZONES)}
+function saveDeliveryZones(z){LS.set("baraka_delivery_zones",z)}
+function loadPayNumbers(){return LS.get("baraka_pay_numbers",DEFAULT_PAYMENT_NUMBERS)}
+function savePayNumbers(p){LS.set("baraka_pay_numbers",p)}
+
+function getDeliveryCost(region){
+  if(!region) return 0;
+  const zones = loadDeliveryZones();
+  for(const z of Object.values(zones)){
+    if(z.regions.includes(region)) return z.cost;
+  }
+  return 12000;
+}
+
+let cart = LS.get("baraka_cart",[]);
+function saveCart(){LS.set("baraka_cart",cart)}
+let selectedPayMethod = null;
+
+// ==================== AUTH ====================
+let currentUser = getSession();
+function isCustomer(){return currentUser && currentUser.type==="customer"}
+function isDriver(){return currentUser && currentUser.type==="driver"}
+function isAdmin(){return currentUser && currentUser.type==="admin"}
+
+function openAuth(){document.getElementById("authModal").classList.add("show")}
+function closeAuth(){document.getElementById("authModal").classList.remove("show")}
+
+document.querySelectorAll(".auth-tabs button").forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll(".auth-tabs button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    ["clogin","cregister","dlogin","alogin"].forEach(t=>{
+      document.getElementById("tab-"+t).style.display = t===btn.dataset.tab ? "block" : "none";
+    });
+  }
+});
+
+function customerRegister(){
+  const name=document.getElementById("cregName").value.trim();
+  const phone=document.getElementById("cregPhone").value.trim();
+  const pass=document.getElementById("cregPass").value.trim();
+  const region=document.getElementById("cregRegion").value;
+  const district=document.getElementById("cregDistrict").value.trim();
+  const street=document.getElementById("cregStreet").value.trim();
+  if(!name||!phone||!pass||!region) return showToast("Jaza sehemu zote",true);
+  if(pass.length<4) return showToast("Password iwe 4+",true);
+  const custs = loadCustomers();
+  if(custs.find(c=>c.phone===phone)) return showToast("Namba imesajiliwa",true);
+  const c = {id:Date.now(),name,phone,password:pass,region,district,street,created:new Date().toISOString()};
+  custs.push(c); saveCustomers(custs);
+  setSession({type:"customer",id:c.id}); currentUser=getSession();
+  showToast("✅ Umejisajili!"); closeAuth(); updateNavUI(); refreshCartAddress();
+}
+
+function customerLogin(){
+  const phone=document.getElementById("cloginPhone").value.trim();
+  const pass=document.getElementById("cloginPass").value.trim();
+  const c = loadCustomers().find(x=>x.phone===phone && x.password===pass);
+  if(!c) return showToast("Si sahihi",true);
+  setSession({type:"customer",id:c.id}); currentUser=getSession();
+  showToast("✅ Karibu "+c.name+"!"); closeAuth(); updateNavUI(); refreshCartAddress();
+}
+
+function forgotPassword(){
+  const phone = prompt("Weka namba yako ya simu iliyosajiliwa:");
+  if(!phone) return;
+  const custs = loadCustomers();
+  const c = custs.find(x=>x.phone===phone.trim());
+  if(!c) return showToast("Namba hii haijasajiliwa",true);
+  const newPass = prompt("Weka password mpya (4+ herufi):");
+  if(!newPass||newPass.length<4) return showToast("Password si sahihi",true);
+  c.password = newPass.trim();
+  saveCustomers(custs);
+  showToast("✅ Password imebadilishwa. Ingia sasa.");
+}
+
+function driverLogin(){
+  const phone=document.getElementById("dloginPhone").value.trim();
+  const pass=document.getElementById("dloginPass").value.trim();
+  const d = loadDrivers().find(x=>x.phone===phone && x.password===pass);
+  if(!d) return showToast("Si sahihi",true);
+  setSession({type:"driver",id:d.id}); currentUser=getSession();
+  showToast("✅ Karibu "+d.name+"!"); closeAuth(); updateNavUI(); goPage("driver-dash");
+}
+
+function adminLogin(){
+  const pass=document.getElementById("aloginPass").value.trim();
+  if(pass!==getAdminPass()) return showToast("Si sahihi",true);
+  setSession({type:"admin",id:"admin"}); currentUser=getSession();
+  showToast("✅ Karibu Admin!"); closeAuth(); updateNavUI(); goPage("admin");
+}
+
+function logout(){
+  if(!confirm("Toka?")) return;
+  setSession(null); currentUser=null; showToast("Umetoka"); updateNavUI(); goPage("menu");
+}
+
+function getUserDisplay(){
+  if(!currentUser) return "";
+  if(isCustomer()){const c=loadCustomers().find(x=>x.id===currentUser.id);return c?c.name:"Mteja";}
+  if(isDriver()){const d=loadDrivers().find(x=>x.id===currentUser.id);return d?d.name:"Dereva";}
+  return "Admin";
+}
+
+function updateNavUI(){
+  const els = {
+    loginBtn:document.getElementById("loginBtn"), logoutBtn:document.getElementById("logoutBtn"),
+    badge:document.getElementById("userBadge"), accountBtn:document.getElementById("accountBtn"),
+    driverBtn:document.getElementById("driverBtn"), posBtn:document.getElementById("posBtn"),
+    adminBtn:document.getElementById("adminBtn"), messagesBtn:document.getElementById("messagesBtn")
+  };
+  if(!currentUser){
+    els.loginBtn.style.display="inline-block"; els.logoutBtn.style.display="none";
+    els.badge.style.display="none";
+    [els.accountBtn,els.driverBtn,els.posBtn,els.adminBtn,els.messagesBtn].forEach(e=>e.style.display="none");
+  } else {
+    els.loginBtn.style.display="none"; els.logoutBtn.style.display="inline-block";
+    els.badge.style.display="inline-block"; els.badge.textContent="👤 "+getUserDisplay();
+    els.accountBtn.style.display=isCustomer()?"inline-block":"none";
+    els.messagesBtn.style.display=isCustomer()?"inline-block":"none";
+    els.driverBtn.style.display=isDriver()?"inline-block":"none";
+    els.posBtn.style.display=isAdmin()?"inline-block":"none";
+    els.adminBtn.style.display=isAdmin()?"inline-block":"none";
+  }
+  updateBadges();
+}
+
+function updateBadges(){
+  if(isCustomer()){
+    const unread = getMessages().filter(m=>m.customer_id===currentUser.id && m.from==="restaurant" && !m.read_by_customer).length;
+    const el = document.getElementById("msgBadge");
+    if(el){el.textContent=unread; el.style.display=unread>0?"flex":"none";}
+    const orders = getOrders().filter(o=>o.customer_id===currentUser.id);
+    let notifCount = 0;
+    orders.forEach(o=>{if(o.notifications)notifCount+=o.notifications.filter(n=>!n.seen).length});
+    const nb = document.getElementById("notifBadge");
+    if(nb){nb.textContent=notifCount; nb.style.display=notifCount>0?"flex":"none";}
+  }
+  if(isAdmin()){
+    const unread = getMessages().filter(m=>m.from==="customer" && !m.read_by_admin).length;
+    const ab = document.getElementById("adminMsgBadge");
+    if(ab){ab.textContent=unread; ab.style.display=unread>0?"flex":"none";}
+    const ac = document.getElementById("adminMsgCount");
+    if(ac){ac.textContent=unread; ac.style.display=unread>0?"inline-block":"none";}
+  }
+}
+
+// ==================== NAV ====================
+function goPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  const btn=document.querySelector(`nav button[data-page="${id}"]`);
+  if(btn) btn.classList.add("active");
+  if(id==="pos")renderPOS();
+  if(id==="delivery")renderDelivery();
+  if(id==="admin")renderAdmin();
+  if(id==="account")renderAccount();
+  if(id==="driver-dash")renderDriverDash();
+  if(id==="messages")renderCustomerMessages();
+}
+
+document.querySelectorAll("nav button[data-page]").forEach(btn=>{
+  btn.onclick=()=>{
+    const page=btn.dataset.page;
+    if((page==="pos"||page==="admin") && !isAdmin()) return showToast("Admin tu",true);
+    if(page==="driver-dash" && !isDriver()) return showToast("Dereva tu",true);
+    if((page==="account"||page==="messages") && !isCustomer()) return showToast("Ingia kwanza",true);
+    goPage(page);
+  }
+});
+
+// ==================== MENU ====================
+function renderMenu(){
+  const MENU=loadMenu();
+  const photos=getFoodPhotos();
+  document.getElementById("menuGrid").innerHTML = Object.entries(MENU).map(([cat,items])=>`
+    <div class="category-card">
+      <h3>${cat}</h3>
+      ${items.length?items.map(i=>`
+        <div class="item-row">
+          <img class="item-thumb" src="${photos[i.id]||avatarSVG(i.name,'#c41e3a')}" alt="${i.name}">
+          <div class="item-info">
+            <b>${i.name}</b><small>${i.desc}</small>
+            <span class="price">TZS ${i.price.toLocaleString()}</span>
+          </div>
+          <button class="btn-add" onclick="addToCart(${i.id})">Ongeza</button>
+        </div>`).join(""):'<p style="color:#888;font-size:.9rem">Hakuna vyakula.</p>'}
+    </div>`).join("");
+}
+
+function avatarSVG(name,color="#8b0000"){
+  const initials=name.split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="${color}"/><text x="50" y="55" text-anchor="middle" fill="white" font-size="38" font-family="Arial" font-weight="bold">${initials}</text></svg>`;
+  return "data:image/svg+xml;base64,"+btoa(svg);
+}
+
+// ==================== CART ====================
+function addToCart(id){
+  if(!isCustomer()) return showToast("Ingia kwanza",true);
+  const item=Object.values(loadMenu()).flat().find(i=>i.id===id);
+  if(!item) return;
+  const ex=cart.find(c=>c.id===id);
+  if(ex) ex.qty++; else cart.push({...item,qty:1});
+  saveCart(); renderCart(); showToast(`✅ ${item.name}`);
+}
+
+function renderCart(){
+  document.getElementById("cartBadge").textContent=cart.reduce((s,c)=>s+c.qty,0);
+  const body=document.getElementById("cartBody");
+  if(!cart.length){
+    body.innerHTML='<p style="color:#888;text-align:center;margin-top:30px">Hakuna kitu bado.</p>';
+  } else {
+    body.innerHTML=cart.map(c=>`
+      <div class="cart-item">
+        <div style="flex:1"><b>${c.name}</b><br><small>TZS ${c.price.toLocaleString()}</small></div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(${c.id},-1)">−</button>
+          <span style="min-width:24px;text-align:center">${c.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${c.id},1)">+</button>
+        </div>
+      </div>`).join("");
+  }
+  renderExtras(); renderPayMethods(); updateTotals();
+}
+
+function changeQty(id,d){
+  const it=cart.find(c=>c.id===id); if(!it)return;
+  it.qty+=d; if(it.qty<=0) cart=cart.filter(c=>c.id!==id);
+  saveCart(); renderCart();
+}
+
+function renderExtras(){
+  const el=document.getElementById("extrasList");
+  const sel=JSON.parse(localStorage.getItem("baraka_cart_extras")||"[]");
+  el.innerHTML=EXTRAS.map(e=>`
+    <label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.85rem;font-weight:normal">
+      <input type="checkbox" ${sel.includes(e.id)?"checked":""} onchange="toggleExtra('${e.id}',this.checked)">
+      ${e.name} (+TZS ${e.price.toLocaleString()})
+    </label>`).join("");
+  const rel=document.getElementById("removesList");
+  const selR=JSON.parse(localStorage.getItem("baraka_cart_removes")||"[]");
+  rel.innerHTML=REMOVES.map(r=>`
+    <label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.85rem;font-weight:normal">
+      <input type="checkbox" ${selR.includes(r)?"checked":""} onchange="toggleRemove('${r}',this.checked)">
+      ${r}
+    </label>`).join("");
+}
+
+function toggleExtra(id,checked){
+  let s=JSON.parse(localStorage.getItem("baraka_cart_extras")||"[]");
+  if(checked) s.push(id); else s=s.filter(x=>x!==id);
+  localStorage.setItem("baraka_cart_extras",JSON.stringify(s));
+  updateTotals();
+}
+function toggleRemove(r,checked){
+  let s=JSON.parse(localStorage.getItem("baraka_cart_removes")||"[]");
+  if(checked) s.push(r); else s=s.filter(x=>x!==r);
+  localStorage.setItem("baraka_cart_removes",JSON.stringify(s));
+}
+
+function getExtrasTotal(){
+  const s=JSON.parse(localStorage.getItem("baraka_cart_extras")||"[]");
+  return s.reduce((sum,id)=>{const e=EXTRAS.find(x=>x.id===id);return sum+(e?e.price:0)},0);
+}
+
+function renderPayMethods(){
+  const nums = loadPayNumbers();
+  const el = document.getElementById("payMethodsList");
+  el.innerHTML = nums.map(n=>`
+    <div class="pay-method-card ${selectedPayMethod===n.id?"selected":""}" onclick="selectPayMethod('${n.id}')">
+      <b>${n.provider}</b>
+      <div class="num">${n.number}</div>
+      <small>Jina: <b>${n.display}</b> (${n.name})</small>
+    </div>`).join("");
+}
+
+function selectPayMethod(id){
+  selectedPayMethod = id;
+  renderPayMethods();
+  const nums = loadPayNumbers();
+  const n = nums.find(x=>x.id===id);
+  if(!n) return;
+  const total = getCurrentTotal();
+  document.getElementById("payInstructions").innerHTML = `
+    <div class="pay-instructions">
+      <b>📋 Maelekezo ya Malipo:</b><br>
+      1. Fungua simu yako → USSD<br>
+      2. Tuma <b>TZS ${total.toLocaleString()}</b> kwa <b>${n.number}</b><br>
+      3. Jina: <b>${n.display}</b> (${n.name})<br>
+      4. Baada ya kutuma, andika <b>Namba ya Muamala</b> hapa chini<br>
+      5. Bofya "Weka Oda & Maliza"<br>
+      <br><small>Admin atathibitisha malipo yako kwa haraka.</small>
+    </div>`;
+  document.getElementById("txnIdBox").style.display = "block";
+}
+
+function getCurrentTotal(){
+  const foodTotal=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const extrasTotal=getExtrasTotal();
+  const region = document.getElementById("custRegion")?.value || "";
+  const delCost = getDeliveryCost(region);
+  return foodTotal+extrasTotal+delCost;
+}
+
+function updateDeliveryFee(){ updateTotals(); }
+
+function updateTotals(){
+  const foodTotal=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const extrasTotal=getExtrasTotal();
+  const region = document.getElementById("custRegion")?.value || "";
+  const delCost = getDeliveryCost(region);
+  document.getElementById("foodAmt").textContent = foodTotal.toLocaleString();
+  document.getElementById("extrasAmt").textContent = extrasTotal.toLocaleString();
+  document.getElementById("deliveryAmt").textContent = delCost.toLocaleString();
+  document.getElementById("totalAmt").textContent = (foodTotal+extrasTotal+delCost).toLocaleString();
+  if(selectedPayMethod) selectPayMethod(selectedPayMethod);
+}
+
+function toggleCart(){
+  if(!isCustomer()){openAuth();return;}
+  document.getElementById("cartPanel").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+  refreshCartAddress();
+}
+
+function refreshCartAddress(){
+  if(!isCustomer())return;
+  const c=loadCustomers().find(x=>x.id===currentUser.id);
+  if(!c)return;
+  document.getElementById("custName").value=c.name||"";
+  document.getElementById("custPhone").value=c.phone||"";
+  document.getElementById("custRegion").value=c.region||"";
+  document.getElementById("custDistrict").value=c.district||"";
+  document.getElementById("custStreet").value=c.street||"";
+  updateTotals();
+}
+
+// ==================== PAY ====================
+function payNow(){
+  if(!isCustomer()) return showToast("Ingia kwanza",true);
+  if(!cart.length) return showToast("Ongeza chakula!",true);
+  if(!selectedPayMethod) return showToast("Chagua namba ya malipo",true);
+
+  const name=document.getElementById("custName").value.trim();
+  const phone=document.getElementById("custPhone").value.trim();
+  const region=document.getElementById("custRegion").value;
+  const district=document.getElementById("custDistrict").value.trim();
+  const street=document.getElementById("custStreet").value.trim();
+  const house=document.getElementById("custHouse").value.trim();
+  const landmark=document.getElementById("custLandmark").value.trim();
+  const notes=document.getElementById("custNotes").value.trim();
+  const spice=document.getElementById("spiceLevel").value;
+  const specialRequest=document.getElementById("specialRequest").value.trim();
+  const txnId = document.getElementById("txnId").value.trim();
+
+  if(!name) return showToast("Jina?",true);
+  if(!phone||phone.length<10) return showToast("Simu sahihi?",true);
+  if(!region) return showToast("Mkoa?",true);
+  if(!district) return showToast("Wilaya?",true);
+  if(!street) return showToast("Mtaa?",true);
+  if(!landmark) return showToast("Alama (karibu na...)?",true);
+  if(!txnId) return showToast("Weka namba ya muamala",true);
+
+  const extrasIds=JSON.parse(localStorage.getItem("baraka_cart_extras")||"[]");
+  const extrasSelected=extrasIds.map(id=>EXTRAS.find(e=>e.id===id)).filter(Boolean);
+  const removes=JSON.parse(localStorage.getItem("baraka_cart_removes")||"[]");
+  const foodTotal=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const extrasTotal=getExtrasTotal();
+  const deliveryCost=getDeliveryCost(region);
+  const total=foodTotal+extrasTotal+deliveryCost;
+
+  const payNum = loadPayNumbers().find(p=>p.id===selectedPayMethod);
+  const now=new Date();
+  const orderNum="BRK-"+now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+Math.floor(1000+Math.random()*9000);
+
+  const order={
+    order_number:orderNum, customer_id:currentUser.id,
+    customer_name:name, phone, region,district,street,house,landmark,notes,
+    items:[...cart], extras:extrasSelected, removes, spice,
+    special_request:specialRequest, food_total:foodTotal, extras_total:extrasTotal,
+    delivery_cost:deliveryCost, total,
+    payment_method:payNum?payNum.provider:"",
+    payment_number:payNum?payNum.number:"",
+    payment_name:payNum?payNum.name:"",
+    payment_txn_id: txnId,
+    payment_status:"pending_verification",
+    status:"pending",
+    driver_id:null, driver_name:null, driver_phone:null,
+    notifications:[{text:`Oda yako imepokelewa! Tunathibitisha malipo yako (Txn: ${txnId}). 👨‍🍳`,created_at:new Date().toISOString(),seen:false}],
+    rating:null, created_at:new Date().toISOString()
+  };
+  const orders=getOrders(); orders.unshift(order); saveOrders(orders);
+
+  document.getElementById("successOrderNum").textContent=orderNum;
+  document.getElementById("successPaymentMsg").innerHTML = `
+    📱 Umetuma <b>TZS ${total.toLocaleString()}</b> kwa <b>${payNum.number}</b> (${payNum.provider})?<br>
+    🔢 Namba ya muamala: <b>${txnId}</b><br>
+    ⏳ Admin atathibitisha malipo yako. Utapata ujumbe oda yako ikiwa njiani.`;
+  document.getElementById("successModal").classList.add("show");
+  cart=[]; saveCart(); renderCart();
+  localStorage.setItem("baraka_cart_extras","[]");
+  localStorage.setItem("baraka_cart_removes","[]");
+  selectedPayMethod=null;
+  document.getElementById("txnId").value="";
+  toggleCart(); updateBadges();
+}
+
+function closeSuccess(){
+  document.getElementById("successModal").classList.remove("show");
+  goPage("track");
+  document.getElementById("trackInput").value=document.getElementById("successOrderNum").textContent;
+  trackOrder();
+}
+
+// ==================== TRACK ====================
+function trackOrder(){
+  const num=document.getElementById("trackInput").value.trim().toUpperCase();
+  const result=document.getElementById("trackResult");
+  if(!num) return result.innerHTML='<p style="color:#c41e3a">Weka namba.</p>';
+  const o=getOrders().find(x=>x.order_number===num);
+  if(!o) return result.innerHTML='<p style="color:#c41e3a">❌ Oda haipo.</p>';
+
+  let changed=false;
+  if(o.notifications){
+    o.notifications.forEach(n=>{if(!n.seen){n.seen=true;changed=true;}});
+    if(changed){const orders=getOrders();const idx=orders.findIndex(x=>x.order_number===num);orders[idx]=o;saveOrders(orders);updateBadges();}
+  }
+
+  const steps=["pending","preparing","on_the_way","completed"];
+  const currentStep=steps.indexOf(o.status);
+
+  const notifHtml = (o.notifications&&o.notifications.length)?o.notifications.slice().reverse().map(n=>`
+    <div class="notif-banner ${n.text.includes("njiani")?"on-way":""}">
+      <span>🔔</span>
+      <div style="flex:1">${n.text}<br><small>${new Date(n.created_at).toLocaleString("sw-TZ")}</small></div>
+    </div>`).join(""):"";
+
+  const payBadge = o.payment_status==="paid"?'<span style="color:#4caf50">✅ Imethibitishwa</span>':'<span style="color:#ff9800">⏳ Inasubiri uthibitisho</span>';
+
+  result.innerHTML=`
+    ${notifHtml}
+    <div class="order-details">
+      <h3 style="color:#8b0000">Oda ${o.order_number}</h3>
+      <p><b>Mteja:</b> ${o.customer_name}</p>
+      <p><b>📍:</b> ${o.region}, ${o.district}, ${o.street}${o.house?", #"+o.house:""}</p>
+      <p><b>📌 Alama:</b> ${o.landmark||"-"}</p>
+      <p><b>💳 Malipo:</b> ${payBadge} (${o.payment_method})</p>
+      ${o.payment_txn_id?`<p><b>🔢 Txn ID:</b> ${o.payment_txn_id}</p>`:""}
+      <p><b>💰 JUMLA:</b> TZS ${o.total.toLocaleString()}</p>
+      ${o.driver_name?`<p><b>🛵 Dereva:</b> ${o.driver_name} <a href="tel:${o.driver_phone}">📞 ${o.driver_phone}</a></p>`:""}
+      <hr style="margin:12px 0;border:none;border-top:1px dashed #ccc">
+      <div class="timeline">
+        ${["Imepokelewa","Inapikwa","Iko Njiani 🛵","Imekamilika"].map((label,i)=>`
+          <div class="timeline-item ${i<=currentStep?"done":""}">
+            <div class="timeline-icon">${i<=currentStep?"✓":i+1}</div><span>${label}</span>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+// ==================== DELIVERY ====================
+function renderDelivery(){
+  const drivers=loadDrivers();
+  document.getElementById("deliveryGrid").innerHTML=drivers.map(d=>`
+    <div class="delivery-card">
+      <span class="status-dot ${d.status==="free"?"dot-free":"dot-busy"}">${d.status==="free"?"🟢 Huru":"🟠 Kazini"}</span>
+      <img class="delivery-photo" src="${d.photo||avatarSVG(d.name)}" alt="${d.name}">
+      <h4>${d.name}</h4>
+      <p>📍 ${d.region}</p>
+      <a class="call-btn" href="tel:${d.phone}">📞 ${d.phone}</a>
+    </div>`).join("");
+}
+
+// ==================== POS ====================
+function renderPOS(){
+  if(!isAdmin()) return;
+  const orders=getOrders();
+  const list=document.getElementById("posList");
+  if(!orders.length){list.innerHTML='<p style="color:#888;text-align:center;padding:40px">Hakuna oda.</p>';return;}
+  list.innerHTML=orders.map(o=>`
+    <div class="pos-card ${o.status==="completed"?"completed":""} ${o.payment_status!=="paid"?"unpaid":""}">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div style="flex:1">
+          <b style="color:#8b0000;font-size:1.05rem">${o.order_number}</b>
+          <p>👤 ${o.customer_name} · 📞 ${o.phone}</p>
+          <p style="color:#666;font-size:.85rem">📍 ${o.region}, ${o.district}, ${o.street}</p>
+          <p style="color:#666;font-size:.85rem">📌 ${o.landmark||"-"}</p>
+          <p style="color:#666;font-size:.85rem">🍽️ ${o.items.map(i=>`${i.name}×${i.qty}`).join(", ")}</p>
+          <p style="font-size:.85rem;color:${o.payment_status==="paid"?"#4caf50":"#c41e3a"};font-weight:bold">
+            💳 ${o.payment_status==="paid"?"✅ Imelipwa":"⏳ Inasubiri"} — ${o.payment_method} ${o.payment_number||""}
+            ${o.payment_txn_id?`<br>🔢 Txn: <b>${o.payment_txn_id}</b>`:""}
+          </p>
+          ${o.driver_name?`<p style="color:#8b0000;font-size:.85rem"><b>🛵 ${o.driver_name}</b> (${o.driver_phone})</p>`:""}
+        </div>
+        <div style="text-align:right">
+          <span class="status-badge status-${o.status}">${o.status}</span>
+        </div>
+      </div>
+      <div class="pos-actions">
+        ${o.payment_status!=="paid"?`<button class="bg-green" onclick="verifyPayment('${o.order_number}')">✅ Thibitisha Malipo</button>`:""}
+        <button class="bg-blue" onclick="setStatus('${o.order_number}','preparing')">👨‍🍳 Inapikwa</button>
+        <button class="bg-purple" onclick="setStatus('${o.order_number}','ready')">✅ Tayari</button>
+        ${!o.driver_id?`<button class="bg-orange" onclick="openAssign('${o.order_number}')">🛵 Assign</button>`:""}
+        <button class="bg-gray" onclick="setStatus('${o.order_number}','completed')">🎉 Imekamilika</button>
+        <button class="bg-red" onclick="deleteOrder('${o.order_number}')">🗑️ Futa</button>
+      </div>
+    </div>`).join("");
+}
+
+function verifyPayment(num){
+  const orders=getOrders();
+  const o=orders.find(x=>x.order_number===num);
+  if(!o)return;
+  o.payment_status="paid";
+  o.status="preparing";
+  addNotification(o,"✅ Malipo yako yamethibitishwa! Oda yako inapikwa sasa. 👨‍🍳");
+  saveOrders(orders);
+  renderPOS(); updateBadges();
+  showToast("✅ Malipo yamethibitishwa");
+}
+
+function addNotification(order, text){
+  order.notifications = order.notifications || [];
+  order.notifications.push({text, created_at:new Date().toISOString(), seen:false});
+}
+
+function setStatus(num,s){
+  const orders=getOrders();
+  const o=orders.find(x=>x.order_number===num);
+  if(!o)return;
+  o.status=s;
+  if(s==="preparing") addNotification(o,"Oda yako inapikwa! 👨‍🍳");
+  if(s==="ready") addNotification(o,"Oda yako tayari! Inasubiri dereva. ✅");
+  if(s==="completed"){
+    addNotification(o,"Oda imekamilika! Asante 🎉");
+    if(o.driver_id){
+      const drivers=loadDrivers();
+      const d=drivers.find(x=>x.id===o.driver_id);
+      if(d){d.status="free";d.currentOrder=null;saveDrivers(drivers);}
+    }
+  }
+  saveOrders(orders); renderPOS(); updateBadges();
+  showToast(`Oda ${num} → ${s}`);
+}
+
+function deleteOrder(num){
+  if(!confirm("Futa oda hii?"))return;
+  saveOrders(getOrders().filter(o=>o.order_number!==num));
+  renderPOS(); showToast("🗑️ Imefutwa");
+}
+
+function clearOrders(){
+  if(!confirm("Futa oda zote?"))return;
+  saveOrders([]); renderPOS(); showToast("Zote zimefutwa");
+}
+
+// ==================== ASSIGN ====================
+let assignTarget=null;
+function openAssign(orderNum){
+  assignTarget=orderNum;
+  const free=loadDrivers().filter(d=>d.status==="free");
+  document.getElementById("assignOrderInfo").textContent="Oda: "+orderNum;
+  const list=document.getElementById("freeDriversList");
+  if(!free.length){list.innerHTML='<p style="color:#c41e3a">Hakuna dereva huru.</p>';}
+  else{
+    list.innerHTML=free.map(d=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee">
+        <img src="${d.photo||avatarSVG(d.name)}" style="width:45px;height:45px;border-radius:50%;object-fit:cover">
+        <div style="flex:1"><b>${d.name}</b><br><small>${d.phone} · ${d.region}</small></div>
+        <button class="btn-sm btn-save" onclick="assignDriver(${d.id})">Chagua</button>
+      </div>`).join("");
+  }
+  document.getElementById("assignModal").classList.add("show");
+}
+function closeAssign(){document.getElementById("assignModal").classList.remove("show");}
+
+function assignDriver(driverId){
+  const orders=getOrders();
+  const o=orders.find(x=>x.order_number===assignTarget);
+  const drivers=loadDrivers();
+  const d=drivers.find(x=>x.id===driverId);
+  if(!o||!d)return;
+  o.driver_id=d.id; o.driver_name=d.name; o.driver_phone=d.phone; o.status="on_the_way";
+  addNotification(o,`🛵 Oda yako iko njiani! Dereva ${d.name} anakuja. Simu: ${d.phone}`);
+  d.status="busy"; d.currentOrder=o.order_number;
+  saveOrders(orders); saveDrivers(drivers);
+  closeAssign(); renderPOS(); renderDelivery(); updateBadges();
+  showToast(`✅ ${o.order_number} → ${d.name}`);
+}
+
+// ==================== DRIVER DASH ====================
+function renderDriverDash(){
+  if(!isDriver())return;
+  const d=loadDrivers().find(x=>x.id===currentUser.id);
+  if(!d)return;
+  const orders=getOrders().filter(o=>o.driver_id===d.id && o.status!=="completed");
+  const el=document.getElementById("driverDash");
+  const statusBadge=`<p style="margin-bottom:15px"><b>Hali:</b> <span class="status-badge ${d.status==="free"?"status-completed":"status-pending"}">${d.status==="free"?"🟢 Huru":"🟠 Kazini"}</span></p>`;
+  if(!orders.length){
+    el.innerHTML=statusBadge+'<div class="pos-card"><p style="color:#888;text-align:center;padding:20px">Hakuna oda.</p></div>';
+    return;
+  }
+  el.innerHTML=statusBadge+orders.map(o=>`
+    <div class="pos-card">
+      <b style="color:#8b0000;font-size:1.1rem">${o.order_number}</b>
+      <p style="margin:8px 0"><b>👤</b> ${o.customer_name}</p>
+      <p><b>📞</b> <a href="tel:${o.phone}">${o.phone}</a></p>
+      <p><b>📍</b> ${o.region}, ${o.district}, ${o.street}</p>
+      <p><b>📌</b> ${o.landmark||"-"}</p>
+      <p><b>💰</b> TZS ${o.total.toLocaleString()}</p>
+      <div class="pos-actions">
+        <a class="call-btn" href="tel:${o.phone}" style="text-decoration:none">📞 Mpigie</a>
+        <button class="bg-green" onclick="driverDeliver('${o.order_number}')">✅ Imefikishwa</button>
+      </div>
+    </div>`).join("");
+}
+
+function driverDeliver(num){
+  if(!confirm("Umefikisha?"))return;
+  const orders=getOrders();
+  const o=orders.find(x=>x.order_number===num);
+  if(!o)return;
+  o.status="completed";
+  addNotification(o,"✅ Oda imefikishwa! Asante.");
+  saveOrders(orders);
+  const drivers=loadDrivers();
+  const d=drivers.find(x=>x.id===currentUser.id);
+  if(d){d.status="free";d.currentOrder=null;saveDrivers(drivers);}
+  showToast("✅ Imekamilika!"); renderDriverDash();
+}
+
+// ==================== ACCOUNT ====================
+function renderAccount(){
+  if(!isCustomer())return;
+  const c=loadCustomers().find(x=>x.id===currentUser.id);
+  if(!c)return;
+  const myOrders=getOrders().filter(o=>o.customer_id===c.id);
+  const unrated = myOrders.find(o=>o.status==="completed" && !o.rating);
+  if(unrated){
+    setTimeout(()=>{window._pendingRating = unrated.order_number;document.getElementById("ratingModal").classList.add("show");},500);
+  }
+  document.getElementById("accountContent").innerHTML=`
+    <div class="account-card">
+      <h3>👤 Taarifa Zako</h3>
+      <p><b>Jina:</b> ${c.name}</p><p><b>Simu:</b> ${c.phone}</p>
+      <p><b>Mkoa:</b> ${c.region}</p>
+      <button class="btn-primary" style="background:#c41e3a;margin-top:10px" onclick="deleteMyAccount()">🗑️ Futa Akaunti Yangu</button>
+    </div>
+    <div class="account-card">
+      <h3>📦 Historia (${myOrders.length})</h3>
+      ${myOrders.length?myOrders.map(o=>{
+        const unreadNotif = (o.notifications||[]).filter(n=>!n.seen).length;
+        return `
+        <div class="order-history-item">
+          <b>${o.order_number}</b> — <span class="status-badge status-${o.status}">${o.status}</span>
+          ${unreadNotif?`<span style="background:#ff9800;color:#fff;padding:2px 8px;border-radius:10px;font-size:.7rem;margin-left:5px">🔔 ${unreadNotif}</span>`:""}
+          <p style="font-size:.85rem;margin-top:5px">TZS ${o.total.toLocaleString()}</p>
+          <button class="btn-primary" style="margin-top:5px;padding:5px 12px;font-size:.8rem" onclick="document.getElementById('trackInput').value='${o.order_number}';goPage('track');trackOrder()">Fuatilia</button>
+        </div>`;
+      }).join(""):'<p style="color:#888">Bado hujaagiza.</p>'}
+    </div>`;
+}
+
+function deleteMyAccount(){
+  if(!confirm("Futa akaunti yako kabisa? Historia yako itafutwa.")) return;
+  if(!confirm("Una uhakika?")) return;
+  const custs = loadCustomers().filter(c=>c.id!==currentUser.id);
+  saveCustomers(custs);
+  const orders = getOrders().filter(o=>o.customer_id!==currentUser.id);
+  saveOrders(orders);
+  setSession(null); currentUser=null;
+  showToast("Akaunti imefutwa");
+  updateNavUI(); goPage("menu");
+}
+
+// ==================== RATING ====================
+let currentRating=0;
+function setRating(n){
+  currentRating=n;
+  document.querySelectorAll("#ratingStars span").forEach((s,i)=>{s.style.color = i<n ? "#ffc107" : "#ccc";});
+}
+function submitRating(){
+  if(!currentRating) return showToast("Chagua nyota",true);
+  const orders = getOrders();
+  const o = orders.find(x=>x.order_number===window._pendingRating);
+  if(o){o.rating = currentRating;o.rating_comment = document.getElementById("ratingComment").value.trim();saveOrders(orders);}
+  document.getElementById("ratingModal").classList.remove("show");
+  showToast("✅ Asante!");
+  window._pendingRating=null; currentRating=0;
+}
+
+// ==================== MESSAGES ====================
+function renderCustomerMessages(){
+  if(!isCustomer())return;
+  const msgs = getMessages().filter(m=>m.customer_id===currentUser.id);
+  const box = document.getElementById("customerMsgBox");
+  const all = getMessages();
+  let changed=false;
+  all.forEach(m=>{if(m.customer_id===currentUser.id && m.from==="restaurant" && !m.read_by_customer){m.read_by_customer=true;changed=true;}});
+  if(changed){saveMessages(all);updateBadges();}
+  if(!msgs.length){
+    box.innerHTML='<div class="msg ai">Karibu! 👋 Tuma ujumbe hapa chini.</div>';
+  } else {
+    box.innerHTML = msgs.map(m=>`
+      <div class="msg ${m.from==="customer"?"user":"restaurant"}">
+        ${m.text}<small>${new Date(m.created_at).toLocaleString("sw-TZ")}</small>
+      </div>`).join("");
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendCustomerMessage(){
+  if(!isCustomer()) return showToast("Ingia kwanza",true);
+  const inp = document.getElementById("customerMsgInput");
+  const text = inp.value.trim();
+  if(!text) return;
+  const c = loadCustomers().find(x=>x.id===currentUser.id);
+  if(!c) return;
+  const msgs = getMessages();
+  msgs.push({id:Date.now(),customer_id:currentUser.id,customer_name:c.name,customer_phone:c.phone,
+    from:"customer",text,created_at:new Date().toISOString(),read_by_admin:false,read_by_customer:true});
+  saveMessages(msgs);
+  inp.value=""; renderCustomerMessages(); showToast("✅ Ujumbe umetumwa");
+}
+
+// ==================== ADMIN ====================
+function renderAdmin(){
+  if(!isAdmin())return;
+
+  // Customers
+  const custs = loadCustomers();
+  const el = document.getElementById("customersList");
+  if(!custs.length){el.innerHTML='<p style="color:#888">Hakuna wateja bado.</p>';}
+  else {
+    el.innerHTML = custs.map(c=>`
+      <div class="upload-row">
+        <div class="info"><b>${c.name}</b><br><small>📞 ${c.phone} · 📍 ${c.region}${c.district?", "+c.district:""}</small></div>
+        <button class="btn-sm btn-edit" onclick="resetCustomerPass(${c.id})">🔑 Reset Password</button>
+        <button class="btn-sm btn-del" onclick="deleteCustomer(${c.id})">🗑️ Futa</button>
+      </div>`).join("");
+  }
+
+  // Delivery zones
+  const zones = loadDeliveryZones();
+  document.getElementById("deliveryZonesList").innerHTML = Object.entries(zones).map(([key,z])=>`
+    <div class="delivery-zone-row">
+      <div style="flex:1;min-width:200px"><b>${z.name}</b><br><small style="color:#888">${z.regions.join(", ")}</small></div>
+      <input type="number" value="${z.cost}" id="zone_${key}" style="width:120px;padding:5px;border:1px solid #ccc;border-radius:5px">
+      <button class="btn-sm btn-save" onclick="updateZoneCost('${key}')">Hifadhi</button>
+    </div>`).join("");
+
+  // Menu
+  const MENU=loadMenu();
+  document.getElementById("newFoodCat").innerHTML = Object.keys(MENU).map(c=>`<option>${c}</option>`).join("");
+  document.getElementById("foodManageList").innerHTML = Object.entries(MENU).map(([cat,items])=>`
+    <div style="margin-bottom:15px">
+      <h4 style="color:#8b0000;margin-bottom:8px">📂 ${cat}</h4>
+      ${items.map(i=>`
+        <div style="display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #eee;flex-wrap:wrap">
+          <div style="flex:1;min-width:150px"><b>${i.name}</b><br><small>${i.desc||"-"}</small></div>
+          <input type="number" value="${i.price}" id="price_${i.id}" style="width:100px;padding:5px;border:1px solid #ccc;border-radius:5px">
+          <button class="btn-sm btn-save" onclick="updateFoodPrice(${i.id},'${cat}')">Hifadhi</button>
+          <button class="btn-sm btn-del" onclick="deleteFood(${i.id},'${cat}')">Futa</button>
+        </div>`).join("")}
+    </div>`).join("");
+
+  // Photos
+  const photos=getFoodPhotos();
+  const foods=Object.values(MENU).flat();
+  document.getElementById("foodUploads").innerHTML=foods.map(f=>`
+    <div class="upload-row">
+      <img src="${photos[f.id]||avatarSVG(f.name,'#c41e3a')}" alt="${f.name}">
+      <div class="info"><b>${f.name}</b><br><small>TZS ${f.price.toLocaleString()}</small></div>
+      <label class="file-label">📷<input type="file" accept="image/*" onchange="uploadFoodPhoto(${f.id},this)"></label>
+      ${photos[f.id]?`<button class="btn-sm btn-del" onclick="removeFoodPhoto(${f.id})">Futa</button>`:""}
+    </div>`).join("");
+
+  renderMessagesInbox();
+
+  // Drivers
+  const drivers=loadDrivers();
+  document.getElementById("deliveryAdmin").innerHTML=drivers.map(d=>`
+    <div class="upload-row">
+      <img src="${d.photo||avatarSVG(d.name)}" alt="${d.name}">
+      <div class="info"><b>${d.name}</b> <span class="status-badge ${d.status==="free"?"status-completed":"status-pending"}" style="font-size:.7rem">${d.status==="free"?"Huru":"Kazini"}</span><br><small>${d.phone} · ${d.region}</small></div>
+      <label class="file-label">📷<input type="file" accept="image/*" onchange="uploadDriverPhoto(${d.id},this)"></label>
+      <button class="btn-sm btn-del" onclick="deleteDriver(${d.id})">Futa</button>
+    </div>`).join("");
+
+  document.getElementById("newDriverRegion").innerHTML='<option value="">-- Mkoa --</option>'+MIKOA.map(r=>`<option>${r}</option>`).join("");
+
+  // Pay numbers
+  const payNums = loadPayNumbers();
+  document.getElementById("payNumbersList").innerHTML = payNums.map(n=>`
+    <div class="upload-row">
+      <div class="info"><b>${n.provider}</b><br><small>📱 ${n.number} · ${n.name}</small></div>
+      <input type="text" value="${n.number}" id="paynum_${n.id}" style="width:140px;padding:5px;border:1px solid #ccc;border-radius:5px">
+      <button class="btn-sm btn-save" onclick="updatePayNumber('${n.id}')">Hifadhi</button>
+    </div>`).join("");
+
+  const r=loadRestaurant();
+  document.getElementById("restName").value=r.name;
+  document.getElementById("restAddress").value=r.address;
+  document.getElementById("restPhone").value=r.phone;
+  document.getElementById("restEmail").value=r.email||"";
+  document.getElementById("restHours").value=r.hours;
+}
+
+function resetCustomerPass(id){
+  const custs = loadCustomers();
+  const c = custs.find(x=>x.id===id);
+  if(!c) return;
+  const np = prompt(`Password mpya kwa ${c.name}:`);
+  if(!np||np.length<4) return showToast("4+ herufi",true);
+  c.password = np.trim();
+  saveCustomers(custs);
+  showToast("✅ Password imebadilishwa");
+}
+
+function deleteCustomer(id){
+  if(!confirm("Futa mteja huyu kabisa?")) return;
+  const custs = loadCustomers().filter(c=>c.id!==id);
+  saveCustomers(custs);
+  const orders = getOrders().filter(o=>o.customer_id!==id);
+  saveOrders(orders);
+  renderAdmin(); renderPOS();
+  showToast("Mteja amefutwa");
+}
+
+function updatePayNumber(id){
+  const val = document.getElementById("paynum_"+id).value.trim();
+  if(!val) return showToast("Weka namba",true);
+  const nums = loadPayNumbers();
+  const n = nums.find(x=>x.id===id);
+  if(n){n.number=val;savePayNumbers(nums);showToast("✅ Namba imebadilishwa");}
+}
+
+function updateZoneCost(key){
+  const val = parseFloat(document.getElementById("zone_"+key).value);
+  if(!val||val<0) return showToast("Bei si sahihi",true);
+  const zones = loadDeliveryZones();
+  zones[key].cost = val;
+  saveDeliveryZones(zones);
+  showToast("✅ Bei imebadilishwa");
+}
+
+function addFood(){
+  const name=document.getElementById("newFoodName").value.trim();
+  const price=parseFloat(document.getElementById("newFoodPrice").value);
+  const desc=document.getElementById("newFoodDesc").value.trim();
+  const cat=document.getElementById("newFoodCat").value;
+  if(!name||!price||price<=0||!cat) return showToast("Jaza sehemu",true);
+  const MENU=loadMenu();
+  if(!MENU[cat]) MENU[cat]=[];
+  MENU[cat].push({id:Date.now(), name, price, desc});
+  saveMenu(MENU);
+  ["newFoodName","newFoodPrice","newFoodDesc"].forEach(id=>document.getElementById(id).value="");
+  renderAdmin(); renderMenu(); showToast("✅ Kimeongezwa");
+}
+
+function addNewCategory(){
+  const name=prompt("Jina la kundi:");
+  if(!name||!name.trim())return;
+  const MENU=loadMenu();
+  if(MENU[name.trim()])return showToast("Kipo",true);
+  MENU[name.trim()]=[];
+  saveMenu(MENU); renderAdmin(); showToast("✅ Kundi limeongezwa");
+}
+
+function updateFoodPrice(id,cat){
+  const newPrice=parseFloat(document.getElementById("price_"+id).value);
+  if(!newPrice||newPrice<=0) return showToast("Bei si sahihi",true);
+  const MENU=loadMenu();
+  const item=MENU[cat].find(i=>i.id===id);
+  if(item){item.price=newPrice;saveMenu(MENU);renderAdmin();renderMenu();showToast("✅ Bei imebadilishwa");}
+}
+
+function deleteFood(id,cat){
+  if(!confirm("Futa chakula?"))return;
+  const MENU=loadMenu();
+  MENU[cat]=MENU[cat].filter(i=>i.id!==id);
+  saveMenu(MENU);
+  const photos=getFoodPhotos();delete photos[id];saveFoodPhotos(photos);
+  renderAdmin();renderMenu(); showToast("Kimefutwa");
+}
+
+function resizeImage(file,maxW=400,quality=0.7){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const c=document.createElement("canvas");
+        const sc=Math.min(1,maxW/img.width); c.width=img.width*sc;c.height=img.height*sc;
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        resolve(c.toDataURL("image/jpeg",quality));
+      };
+      img.onerror=reject;img.src=e.target.result;
+    };
+    reader.onerror=reject;reader.readAsDataURL(file);
+  });
+}
+
+async function uploadFoodPhoto(id,input){
+  const file=input.files[0];if(!file)return;
+  try{
+    const data=await resizeImage(file);
+    const photos=getFoodPhotos();photos[id]=data;
+    saveFoodPhotos(photos);showToast("✅");renderAdmin();renderMenu();
+  }catch(e){showToast("Imeshindwa",true);}
+}
+function removeFoodPhoto(id){
+  const photos=getFoodPhotos();delete photos[id];saveFoodPhotos(photos);renderAdmin();renderMenu();
+}
+async function uploadDriverPhoto(id,input){
+  const file=input.files[0];if(!file)return;
+  try{
+    const data=await resizeImage(file);
+    const drivers=loadDrivers();
+    const d=drivers.find(x=>x.id===id);if(d)d.photo=data;
+    saveDrivers(drivers);showToast("✅");renderAdmin();renderDelivery();
+  }catch(e){showToast("Imeshindwa",true);}
+}
+function deleteDriver(id){
+  if(!confirm("Futa dereva?"))return;
+  saveDrivers(loadDrivers().filter(d=>d.id!==id));renderAdmin();renderDelivery();
+}
+function addDriver(){
+  const name=document.getElementById("newDriverName").value.trim();
+  const phone=document.getElementById("newDriverPhone").value.trim();
+  const region=document.getElementById("newDriverRegion").value;
+  const pass=document.getElementById("newDriverPass").value.trim();
+  if(!name||!phone||!region||!pass)return showToast("Jaza sehemu",true);
+  const drivers=loadDrivers();
+  if(drivers.find(d=>d.phone===phone))return showToast("Namba ipo",true);
+  drivers.push({id:Date.now(),name,phone,region,password:pass,photo:null,status:"free",currentOrder:null});
+  saveDrivers(drivers);
+  ["newDriverName","newDriverPhone","newDriverPass"].forEach(id=>document.getElementById(id).value="");
+  renderAdmin();renderDelivery();showToast("✅ Dereva ameongezwa");
+}
+function saveRestaurant(){
+  saveRestaurantData({
+    name:document.getElementById("restName").value.trim(),
+    address:document.getElementById("restAddress").value.trim(),
+    phone:document.getElementById("restPhone").value.trim(),
+    email:document.getElementById("restEmail").value.trim(),
+    hours:document.getElementById("restHours").value.trim()
+  });
+  renderFooter();showToast("✅");
+}
+function changeAdminPass(){
+  const oldP=document.getElementById("oldAdminPass").value.trim();
+  const newP=document.getElementById("newAdminPass").value.trim();
+  if(oldP!==getAdminPass())return showToast("Si sahihi",true);
+  if(newP.length<4)return showToast("4+ herufi",true);
+  setAdminPass(newP);
+  document.getElementById("oldAdminPass").value="";
+  document.getElementById("newAdminPass").value="";
+  showToast("✅ Imebadilishwa");
+}
+
+// ==================== MESSAGES INBOX ====================
+function renderMessagesInbox(){
+  const msgs = getMessages();
+  const el = document.getElementById("messagesInbox");
+  if(!msgs.length){el.innerHTML='<p style="color:#888">Hakuna ujumbe.</p>';return;}
+  const byCustomer = {};
+  msgs.forEach(m=>{
+    if(!byCustomer[m.customer_id]) byCustomer[m.customer_id] = {name:m.customer_name,phone:m.customer_phone,messages:[]};
+    byCustomer[m.customer_id].messages.push(m);
+  });
+  el.innerHTML = Object.entries(byCustomer).map(([cid,data])=>{
+    const unread = data.messages.filter(m=>m.from==="customer" && !m.read_by_admin).length;
+    const last = data.messages[data.messages.length-1];
+    return `
+      <div class="msg-thread ${unread?"unread":""}" onclick="openThread('${cid}')" style="cursor:pointer">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b>👤 ${data.name}</b>
+          ${unread?`<span style="background:#ff9800;color:#fff;padding:2px 8px;border-radius:10px;font-size:.7rem">${unread} mpya</span>`:""}
+        </div>
+        <p style="color:#666;font-size:.85rem">${data.phone}</p>
+        <p style="font-size:.85rem"><b>${last.from==="customer"?"Mteja":"Wewe"}:</b> ${last.text.slice(0,60)}${last.text.length>60?"...":""}</p>
+      </div>`;
+  }).join("");
+}
+
+let activeThread = null;
+function openThread(cid){
+  activeThread = Number(cid);
+  const msgs = getMessages().filter(m=>m.customer_id===Number(cid));
+  const c = msgs[0];
+  if(!c) return;
+  const all = getMessages();
+  let changed=false;
+  all.forEach(m=>{if(m.customer_id===Number(cid) && m.from==="customer" && !m.read_by_admin){m.read_by_admin=true;changed=true;}});
+  if(changed){saveMessages(all);updateBadges();}
+  const html = `
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this)closeThreadModal()">
+      <div style="background:#fff;border-radius:12px;max-width:550px;width:100%;max-height:85vh;display:flex;flex-direction:column;overflow:hidden">
+        <div style="background:#8b0000;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center">
+          <div><b>💬 ${c.customer_name}</b><br><small>${c.customer_phone}</small></div>
+          <button onclick="closeThreadModal()" style="background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer">×</button>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:15px;background:#fafafa" id="threadBox">
+          ${msgs.map(m=>`
+            <div class="msg ${m.from==="customer"?"user":"restaurant"}">${m.text}<small>${new Date(m.created_at).toLocaleString("sw-TZ")}</small></div>`).join("")}
+        </div>
+        <div style="padding:10px;border-top:1px solid #eee;display:flex;gap:6px">
+          <input id="adminReplyInput" placeholder="Jibu..." style="flex:1;padding:10px;border:1px solid #ccc;border-radius:20px" onkeypress="if(event.key==='Enter')sendAdminReply()">
+          <button onclick="sendAdminReply()" class="btn-primary">Tuma</button>
+        </div>
+      </div>
+    </div>`;
+  const div = document.createElement("div");
+  div.id="threadModal"; div.innerHTML=html;
+  document.body.appendChild(div);
+  setTimeout(()=>{const b=document.getElementById("threadBox");if(b)b.scrollTop=b.scrollHeight;},50);
+}
+
+function closeThreadModal(){
+  const el = document.getElementById("threadModal");
+  if(el) el.remove();
+  activeThread=null;
+  renderMessagesInbox();
+}
+
+function sendAdminReply(){
+  if(!activeThread) return;
+  const inp = document.getElementById("adminReplyInput");
+  const text = inp.value.trim();
+  if(!text) return;
+  const msgs = getMessages();
+  const thread = msgs.filter(m=>m.customer_id===activeThread)[0];
+  msgs.push({id:Date.now(),customer_id:activeThread,customer_name:thread?thread.customer_name:"",
+    customer_phone:thread?thread.customer_phone:"",from:"restaurant",text,
+    created_at:new Date().toISOString(),read_by_admin:true,read_by_customer:false});
+  saveMessages(msgs);
+  inp.value=""; closeThreadModal(); openThread(activeThread);
+  showToast("✅ Ujumbe umetumwa");
+}
+
+// ==================== FOOTER ====================
+function renderFooter(){
+  const r=loadRestaurant();
+  document.getElementById("footerInfo").innerHTML=`
+    <div><h4>🍽️ ${r.name}</h4><p>Chakula kitamu Mwanza!</p></div>
+    <div><h4>📍 Sehemu</h4><p>${r.address}</p></div>
+    <div><h4>📞 Wasiliana</h4><p>📱 ${r.phone}<br>✉️ ${r.email||"-"}<br>🕐 ${r.hours}</p></div>`;
+}
+
+// ==================== AI CHAT ====================
+function quickChat(text){
+  document.getElementById("chatInput").value = text;
+  sendChat();
+}
+
+function sendChat(){
+  const inp=document.getElementById("chatInput");
+  const box=document.getElementById("chatBox");
+  const msg=inp.value.trim();if(!msg)return;
+  box.innerHTML+=`<div class="msg user">${msg}</div>`;
+  inp.value="";box.scrollTop=box.scrollHeight;
+  setTimeout(()=>{
+    const reply=aiReply(msg);
+    box.innerHTML+=`<div class="msg ai">${reply}</div>`;
+    box.scrollTop=box.scrollHeight;
+  },600);
+}
+
+function toggleFloatChat(){
+  document.getElementById("floatChat").classList.toggle("open");
+}
+
+function sendFloatChat(){
+  const inp=document.getElementById("floatChatInput");
+  const box=document.getElementById("floatChatBody");
+  const msg=inp.value.trim();if(!msg)return;
+  box.innerHTML+=`<div class="msg user">${msg}</div>`;
+  inp.value="";box.scrollTop=box.scrollHeight;
+  setTimeout(()=>{
+    const reply=aiReply(msg);
+    box.innerHTML+=`<div class="msg ai">${reply}</div>`;
+    box.scrollTop=box.scrollHeight;
+  },600);
+}
+
+function aiReply(msg){
+  const m = msg.toLowerCase().trim();
+  const all = Object.values(loadMenu()).flat();
+  const r = loadRestaurant();
+
+  if(/^(habari|hujambo|mambo|salama|shikamoo|hello|hi|hey|vipi|sasa|niaje)/.test(m) || m.includes("habari yako")){
+    const greet = ["Habari! 😊","Salama! 👋","Nzuri sana! 😊","Vipi! 👋"][Math.floor(Math.random()*4)];
+    return `${greet} Karibu Baraka Restaurant Mwanza! Unaweza kuniuliza kuhusu:<br>🍽️ Menyu na bei<br>🛵 Delivery<br>💳 Malipo<br>🕐 Masaa<br>Au jambo lolote! 😊`;
+  }
+
+  if(m.includes("asante")||m.includes("shukrani")||m.includes("ahsante")||m.includes("thank")){
+    return "Karibu sana! 🙏 Tunafurahi kukuhudumia.";
+  }
+
+  if(m.includes("malalamiko")||m.includes("lalamiko")||m.includes("sikufurahia")||m.includes("mbaya")||m.includes("complaint")){
+    return `Pole sana! 😔 Wasiliana nasi:<br>📞 <b>${r.phone}</b><br>✉️ <b>${r.email}</b><br>Au tumia <b>💬 Wasiliana</b>. Tutakusaidia haraka! 🙏`;
+  }
+
+  if(m.includes("baraka") || m.includes("mgahawa") || m.includes("wewe ni nani")){
+    return `Baraka Restaurant ipo <b>${r.address}</b>. 🍽️<br>Tunatoa vyakula vitamu vya Kitanzania. Delivery kote Tanzania!<br>📞 ${r.phone}`;
+  }
+
+  if(m.includes("muda")||m.includes("saa")||m.includes("masaa")||m.includes("mnafungua")||m.includes("open")){
+    return `🕐 Tunafungua: <b>${r.hours}</b><br>Delivery inachukua dakika 30-60.`;
+  }
+
+  if(m.includes("mpo wapi")||m.includes("location")||m.includes("anwani")||m.includes("mnapatikana")){
+    return `📍 Tupo: <b>${r.address}</b><br>📞 ${r.phone}`;
+  }
+
+  if(m.includes("namba")||m.includes("simu")||m.includes("email")||m.includes("wasiliana")||m.includes("mawasiliano")){
+    return `📞 <b>${r.phone}</b><br>✉️ <b>${r.email}</b>`;
+  }
+
+  if(m.includes("malipo")||m.includes("kulipa")||m.includes("m-pesa")||m.includes("mpesa")||m.includes("tigo")||m.includes("airtel")||m.includes("halopesa")||m.includes("pesa")){
+    const nums = loadPayNumbers();
+    return `💳 Tunapokea malipo kupitia:<br>` + nums.map(n=>`📱 <b>${n.provider}</b>: ${n.number} (${n.display})`).join("<br>") + "<br><br>Chagua namba kwenye cart wakati wa malipo.";
+  }
+
+  if(m.includes("delivery")||m.includes("kuletewa")||m.includes("mnadeliver")){
+    const zones = loadDeliveryZones();
+    let txt = "🛵 <b>Delivery mikoa yote ya Tanzania!</b><br><br><b>Gharama:</b><br>";
+    Object.values(zones).forEach(z=>{txt += `• ${z.name}: <b>TZS ${z.cost.toLocaleString()}</b><br>`;});
+    return txt + "<br>Dakika 30-90.";
+  }
+
+  if(m.includes("bei")||m.includes("gharama")||m.includes("ngapi")||m.includes("cost")||m.includes("price")){
+    const min = Math.min(...all.map(i=>i.price));
+    const max = Math.max(...all.map(i=>i.price));
+    return `💰 Bei zetu: <b>TZS ${min.toLocaleString()} - ${max.toLocaleString()}</b><br>Angalia Menyu kwa bei kamili!`;
+  }
+
+  if(m.includes("kuagiza")||m.includes("kuweka oda")||m.includes("jinsi ya")||m.includes("how to order")){
+    return `📝 <b>Jinsi ya kuagiza:</b><br>1️⃣ Nenda <b>Menyu</b><br>2️⃣ Bofya "Ongeza"<br>3️⃣ Bofya 🛒 chini kulia<br>4️⃣ Jaza anwani<br>5️⃣ Chagua namba ya malipo<br>6️⃣ Weka Txn ID na bofya Weka Oda<br><br>Utapata namba ya kufuatilia! 😊`;
+  }
+
+  if(m.includes("fuatilia")||m.includes("track")||m.includes("oda yangu iko wapi")){
+    return `📦 Nenda ukurasa wa <b>Fuatilia</b> na weka namba ya oda. 😊`;
+  }
+
+  const foodKeywords = {
+    "kuku":["Pilau Kuku"], "samaki":["Ugali Samaki","Wali Nazi Samaki"],
+    "nyama":["Ugali Nyama","Mishkaki","Biryani"], "wali":["Wali Maharage","Wali Nazi Samaki"],
+    "ugali":["Ugali Samaki","Ugali Nyama"], "chips":["Chips Mayai"], "mayai":["Chips Mayai"],
+    "mishkaki":["Mishkaki"], "biryani":["Biryani"], "pilau":["Pilau Kuku"],
+    "soda":["Soda"], "juice":["Juice ya Embe"], "maji":["Maji"],
+    "kinywaji":["Soda","Juice ya Embe","Maji"], "vinywaji":["Soda","Juice ya Embe","Maji"],
+    "nafuu": all.filter(i=>i.price<=2500).map(i=>i.name),
+    "kitamu":["Pilau Kuku","Biryani"], "asubuhi":["Chips Mayai","Kachori"],
+    "mchana":["Wali Maharage","Ugali Nyama"], "jioni":["Pilau Kuku","Biryani"]
+  };
+  let res = [];
+  for(const [k,v] of Object.entries(foodKeywords)){if(m.includes(k)) res.push(...v);}
+  res = [...new Set(res)];
+  const matched = all.filter(i => res.includes(i.name));
+  if(matched.length){
+    let txt = "Nakupendekezea: 🍽️<br>";
+    matched.slice(0,6).forEach(i => {txt += `• <b>${i.name}</b> - TZS ${i.price.toLocaleString()}<br>`;});
+    return txt + "<br>Bofya 'Ongeza' kuagiza! 😊";
+  }
+
+  if(m.includes("pendekeza")||m.includes("recommend")||m.includes("nile nini")){
+    const popular = ["Pilau Kuku","Biryani","Chips Mayai","Ugali Nyama"];
+    const rec = all.filter(i=>popular.includes(i.name));
+    return "Nakushauri: 🌟<br>" + rec.map(i=>`• <b>${i.name}</b> - TZS ${i.price.toLocaleString()}`).join("<br>") + "<br><br>Vitamu! 😋";
+  }
+
+  return `Samahani, sijakuelewa. 😅 Ninaweza kukusaidia kuhusu:<br>🍽️ <b>Chakula</b> — "Nataka kuku"<br>💰 <b>Bei</b> — "Bei ni ngapi?"<br>🛵 <b>Delivery</b><br>💳 <b>Malipo</b><br>📞 <b>Mawasiliano</b> — ${r.phone}`;
+}
+
+// ==================== TOAST ====================
+function showToast(msg,isError=false){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.className="toast show"+(isError?" error":"");
+  setTimeout(()=>t.className="toast",3000);
+}
+
+// ==================== NOTIFICATION TOAST ====================
+function pollNotifications(){
+  if(isCustomer()){
+    const orders=getOrders().filter(o=>o.customer_id===currentUser.id);
+    let hasNew=false, lastMsg="";
+    orders.forEach(o=>{
+      if(o.notifications){
+        o.notifications.forEach(n=>{if(!n.seen){hasNew=true;lastMsg=n.text;}});
+      }
+    });
+    if(hasNew && lastMsg && window._lastNotifMsg!==lastMsg){
+      window._lastNotifMsg=lastMsg;
+      showToast("🔔 "+lastMsg);
+    }
+    updateBadges();
+  }
+}
+
+// ==================== INIT ====================
+function init(){
+  renderMenu();renderCart();renderFooter();updateNavUI();
+  const regSel=document.getElementById("custRegion");
+  regSel.innerHTML='<option value="">-- Chagua Mkoa --</option>'+MIKOA.map(r=>`<option>${r}</option>`).join("");
+  regSel.value="Mwanza";
+  document.getElementById("cregRegion").innerHTML='<option value="">-- Mkoa --</option>'+MIKOA.map(r=>`<option>${r}</option>`).join("");
+  if(currentUser) setTimeout(refreshCartAddress,100);
+  setInterval(pollNotifications, 5000);
+  // Register service worker
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(e=>console.log('SW:',e));
+  }
+}
+init();
+</script>
+</body>
+</html>
