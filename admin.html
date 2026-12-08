@@ -169,16 +169,18 @@ h2{color:#1a1a2e;margin-bottom:15px}
   </div>
   <div class="admin-card">
     <h3>🔑 Badilisha Password ya Admin</h3>
-    <input id="newAdminPass" type="password" placeholder="Password mpya" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <input id="newAdminPass" type="password" placeholder="Password mpya (6+ herufi)" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
     <button class="btn-primary" onclick="changeAdminPass()">Badilisha Password</button>
   </div>
 </div>
 
 </main>
 
+<!-- LOGIN MODAL YA FIREBASE AUTH -->
 <div class="modal" id="loginModal"><div class="modal-content">
   <h2 style="color:#1a1a2e;margin-bottom:15px;text-align:center">🔒 Admin Login</h2>
-  <div class="warning-box" style="background:#fff3cd;border-left:4px solid #ffc107;padding:10px;font-size:.82rem;color:#856404;margin-bottom:12px;border-radius:4px">Weka password yako.</div>
+  <div class="warning-box" style="background:#fff3cd;border-left:4px solid #ffc107;padding:10px;font-size:.82rem;color:#856404;margin-bottom:12px;border-radius:4px">Weka Email na Password yako.</div>
+  <input id="loginEmail" type="email" placeholder="Email" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin-bottom:8px">
   <input id="loginPass" type="password" placeholder="Password" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin-bottom:12px">
   <button class="btn-primary" style="width:100%" onclick="doLogin()">Ingia</button>
 </div></div>
@@ -198,6 +200,7 @@ h2{color:#1a1a2e;margin-bottom:15px}
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -214,6 +217,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const DB = firebase.database();
 const R = (path) => DB.ref(path);
+const AUTH = firebase.auth();
 
 const MIKOA = ["Arusha","Dar es Salaam","Dodoma","Geita","Iringa","Kagera","Katavi","Kigoma","Kilimanjaro","Lindi","Manyara","Mara","Mbeya","Morogoro","Mtwara","Mwanza","Njombe","Pemba Kaskazini","Pemba Kusini","Pwani","Rukwa","Ruvuma","Shinyanga","Simiyu","Singida","Songwe","Tabora","Tanga","Unguja Kaskazini","Unguja Kusini","Unguja Mjini Magharibi"];
 
@@ -249,11 +253,10 @@ let EXPENSES_DATA = {};
 let CONFIG = { restaurant: DEFAULT_RESTAURANT, deliveryZones: DEFAULT_DELIVERY_ZONES, payNumbers: DEFAULT_PAY_NUMBERS };
 let PHOTOS = {};
 
-let currentUser = JSON.parse(localStorage.getItem("baraka_admin_session") || "null");
+let currentUser = null;
 let assignTarget = null;
 
-function saveSession(s){ s ? localStorage.setItem("baraka_admin_session", JSON.stringify(s)) : localStorage.removeItem("baraka_admin_session"); }
-function isAdmin(){ return currentUser && currentUser.type === "admin"; }
+function isAdmin(){ return currentUser !== null; }
 
 function initFirebase(){
   R('menu').on('value', s => { if(!s.exists()){ R('menu').set(DEFAULT_MENU); return; } MENU_DATA = s.val(); if(isAdmin()) renderAdminMenu(); });
@@ -267,11 +270,9 @@ function initFirebase(){
     if(!v.payNumbers) { R('config/payNumbers').set(DEFAULT_PAY_NUMBERS); }
     if(!v.deliveryZones) { R('config/deliveryZones').set(DEFAULT_DELIVERY_ZONES); }
     if(!v.restaurant) { R('config/restaurant').set(DEFAULT_RESTAURANT); }
-    if(!v.adminPassword) { R('config/adminPassword').set("Baraka@2025"); }
     CONFIG.restaurant = v.restaurant || DEFAULT_RESTAURANT;
     CONFIG.deliveryZones = v.deliveryZones || DEFAULT_DELIVERY_ZONES;
     CONFIG.payNumbers = v.payNumbers || DEFAULT_PAY_NUMBERS;
-    CONFIG.adminPassword = v.adminPassword || "Baraka@2025";
     if(isAdmin()) { renderSettings(); }
   });
   R('foodPhotos').on('value', s => { PHOTOS = s.val() || {}; if(isAdmin()) renderAdminMenu(); });
@@ -312,23 +313,29 @@ function avatarSVG(name, color="#1a1a2e"){
 
 // ============ LOGIN & AUTH ============
 function doLogin(){
+  const email = document.getElementById("loginEmail").value.trim();
   const pass = document.getElementById("loginPass").value.trim();
-  const correctPass = CONFIG.adminPassword || "Baraka@2025";
-  if(pass !== correctPass) return showToast("Password si sahihi", true);
-  currentUser = {type:"admin", id:"admin"}; saveSession(currentUser);
-  document.getElementById("loginModal").classList.remove("show");
-  showToast("✅ Karibu Admin!"); initAdminUI();
+  if(!email || !pass) return showToast("Weka email na password", true);
+
+  AUTH.signInWithEmailAndPassword(email, pass)
+    .then((userCredential) => {
+      // Auth state listener itashughulikia UI
+      document.getElementById("loginPass").value = "";
+      showToast("✅ Karibu Admin!");
+    })
+    .catch((error) => {
+      showToast("❌ Email au Password si sahihi!", true);
+    });
 }
 
 function logout(){
   if(!confirm("Toka?")) return;
-  currentUser = null; saveSession(null);
-  document.getElementById("loginModal").classList.add("show");
-  showToast("Umetoka");
+  AUTH.signOut().then(() => {
+    showToast("Umetoka");
+  });
 }
 
 function initAdminUI(){
-  if(!isAdmin()){ document.getElementById("loginModal").classList.add("show"); return; }
   document.getElementById("loginModal").classList.remove("show");
   renderAdminMenu(); renderPOS(); renderSales(); renderCustomers(); renderDeliveryAdmin(); renderMessagesInbox(); renderSettings();
 }
@@ -746,17 +753,35 @@ function saveRestaurant(){
 
 function changeAdminPass(){
   const newP = document.getElementById("newAdminPass").value.trim();
-  if(newP.length < 4) return showToast("Password iwe herufi 4+", true);
-  R('config/adminPassword').set(newP);
-  document.getElementById("newAdminPass").value = "";
-  showToast("✅ Password imebadilishwa kikamilifu!");
+  if(newP.length < 6) return showToast("Password iwe herufi 6+", true);
+  
+  const user = AUTH.currentUser;
+  if (user) {
+    user.updatePassword(newP).then(() => {
+      document.getElementById("newAdminPass").value = "";
+      showToast("✅ Password imebadilishwa kikamilifu!");
+    }).catch((error) => {
+      showToast("❌ Imeshindwa. Ingia tena kisha ujaribu.", true);
+    });
+  } else {
+    showToast("❌ Hujaingia", true);
+  }
 }
 
-// ============ INIT ============
+// ============ INIT & AUTH LISTENER ============
 function init(){
   initFirebase();
-  if(isAdmin()){ initAdminUI(); }
-  else { document.getElementById("loginModal").classList.add("show"); }
+  
+  // Firebase Auth State Listener
+  AUTH.onAuthStateChanged((user) => {
+    if (user) {
+      currentUser = { type: "admin", id: user.uid, email: user.email };
+      initAdminUI();
+    } else {
+      currentUser = null;
+      document.getElementById("loginModal").classList.add("show");
+    }
+  });
 }
 init();
 </script>
