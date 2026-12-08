@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8b0000">
+<title>⚙️ Admin - BARAKA RESTAURANT</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#f0f2f5;color:#333;min-height:100vh}
+header{background:#1a1a2e;color:#fff;padding:12px 20px;box-shadow:0 3px 10px rgba(0,0,0,.2);position:sticky;top:0;z-index:100}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{font-size:1.3rem}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:20px;cursor:pointer;font-size:.82rem;transition:.2s}
+nav button:hover,nav button.active{background:#fff;color:#1a1a2e;font-weight:bold}
+.container{max-width:1200px;margin:20px auto;padding:0 15px;width:100%}
+.page{display:none}.page.active{display:block}
+h2{color:#1a1a2e;margin-bottom:15px}
+.admin-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:15px}
+.admin-card h3{color:#1a1a2e;margin-bottom:12px;border-bottom:2px solid #eee;padding-bottom:8px}
+.pos-card{background:#fff;padding:15px;margin-bottom:12px;border-radius:8px;border-left:5px solid #1a1a2e;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.pos-card.completed{opacity:.6;border-left-color:#888}
+.pos-card.unpaid{border-left-color:#e91e63;background:#fff5f5}
+.pos-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pos-actions button{padding:6px 12px;font-size:.82rem;border:none;border-radius:6px;cursor:pointer;color:#fff;font-weight:bold}
+.bg-blue{background:#2196f3}.bg-green{background:#4caf50}.bg-gray{background:#777}.bg-red{background:#c41e3a}.bg-orange{background:#ff9800}.bg-purple{background:#9c27b0}
+.status-badge{display:inline-block;padding:4px 12px;border-radius:15px;font-size:.85rem;font-weight:bold;color:#fff}
+.status-pending{background:#ff9800}.status-preparing{background:#2196f3}.status-ready{background:#9c27b0}.status-on_the_way{background:#e91e63}.status-completed{background:#4caf50}
+.upload-row{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee;flex-wrap:wrap}
+.upload-row img{width:50px;height:50px;border-radius:8px;object-fit:cover;background:#f0e0e0}
+.upload-row .info{flex:1;min-width:120px}
+.file-label{background:#1a1a2e;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:.82rem;display:inline-block}
+.file-label input{display:none}
+.btn-sm{padding:6px 12px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:.82rem;color:#fff}
+.btn-save{background:#4caf50}.btn-edit{background:#2196f3}.btn-del{background:#c41e3a}
+.btn-primary{background:#1a1a2e;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:.9rem}
+.form-group{margin-bottom:10px}
+.form-group label{display:block;font-size:.82rem;color:#666;font-weight:bold;margin-bottom:3px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:.88rem;font-family:inherit}
+.msg-thread{background:#f9f4f0;padding:12px;border-radius:8px;margin-bottom:10px;border-left:4px solid #1a1a2e}
+.msg-thread.unread{border-left-color:#ff9800;background:#fff8e1}
+.msg-thread p{font-size:.88rem;margin:4px 0;line-height:1.4}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-content{background:#fff;padding:25px;border-radius:15px;max-width:480px;width:100%;position:relative}
+.modal-close{position:absolute;top:10px;right:15px;background:none;border:none;font-size:1.5rem;cursor:pointer;color:#888}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);background:#4caf50;color:#fff;padding:14px 24px;border-radius:8px;z-index:999;transition:.4s;font-weight:bold;max-width:90%;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.error{background:#c41e3a}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>⚙️ ADMIN - BARAKA RESTAURANT</h1>
+    <nav>
+      <button data-page="pos" class="active">🖥️ POS (Oda)</button>
+      <button data-page="sales">📊 Sales & Profit</button>
+      <button data-page="menu">🍽️ Menyu</button>
+      <button data-page="delivery">🚚 Delivery</button>
+      <button data-page="customers">👥 Wateja</button>
+      <button data-page="messages">💬 Ujumbe</button>
+      <button data-page="settings">⚙️ Mipangilio</button>
+      <button onclick="logout()">🚪 Toka</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+<div class="page active" id="page-pos">
+  <h2>🖥️ Oda Zote</h2>
+  <button class="btn-primary" onclick="renderPOS()" style="margin-bottom:15px">🔄 Sasisha</button>
+  <div id="posList"></div>
+</div>
+
+<div class="page" id="page-sales">
+  <h2>📊 Ripoti ya Mauzo na Faida</h2>
+  <div class="admin-card">
+    <h3>💰 Mauzo (Sales)</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px">
+      <div style="background:#e3f2fd;padding:15px;border-radius:8px;text-align:center">
+        <small>Jumla ya Mauzo</small>
+        <h3 style="color:#1565c0;margin:5px 0" id="totalSales">TZS 0</h3>
+      </div>
+      <div style="background:#e8f5e9;padding:15px;border-radius:8px;text-align:center">
+        <small>Oda Zilizolipwa</small>
+        <h3 style="color:#2e7d32;margin:5px 0" id="paidOrders">0</h3>
+      </div>
+    </div>
+  </div>
+  <div class="admin-card">
+    <h3>💸 Gharama (Expenses)</h3>
+    <div class="form-group"><label>Maelezo ya Gharama (mfano: Kununua vyakula, umeme, n.k.)</label><input id="expDesc"></div>
+    <div class="form-group"><label>Kiasi (TZS)</label><input id="expAmount" type="number"></div>
+    <button class="btn-primary" onclick="addExpense()">➕ Ongeza Gharama</button>
+    <div id="expensesList" style="margin-top:15px"></div>
+  </div>
+  <div class="admin-card">
+    <h3>📈 Faida (Profit)</h3>
+    <div style="background:#fce4ec;padding:20px;border-radius:8px;text-align:center">
+      <h2 style="color:#c62828;margin:0" id="totalProfit">TZS 0</h2>
+      <p style="color:#666;margin-top:5px">Faida = Mauzo - Gharama</p>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-menu">
+  <h2>🍽️ Usimamizi wa Menyu</h2>
+  <div class="admin-card">
+    <h3>➕ Ongeza Chakula Kipya</h3>
+    <div class="form-group"><label>Jina</label><input id="newFoodName"></div>
+    <div class="form-group"><label>Bei</label><input id="newFoodPrice" type="number"></div>
+    <div class="form-group"><label>Maelezo</label><input id="newFoodDesc"></div>
+    <div class="form-group"><label>Kundi</label><select id="newFoodCat"></select></div>
+    <button class="btn-primary" onclick="addFood()">Ongeza</button>
+    <button class="btn-primary" style="background:#2196f3" onclick="addNewCategory()">➕ Kundi</button>
+  </div>
+  <div class="admin-card"><h3>📋 Vyakula Vyote</h3><div id="foodManageList"></div></div>
+  <div class="admin-card"><h3>📸 Picha za Vyakula</h3><div id="foodUploads"></div></div>
+</div>
+
+<div class="page" id="page-delivery">
+  <h2>🚚 Usimamizi wa Delivery</h2>
+  <div class="admin-card">
+    <h3>📍 Maeneo na Bei za Delivery</h3>
+    <div id="deliveryZonesList"></div>
+  </div>
+  <div class="admin-card">
+    <h3>🛵 Madereva</h3>
+    <div id="deliveryAdmin"></div>
+    <div style="margin-top:15px;padding-top:15px;border-top:1px solid #eee">
+      <h4>➕ Ongeza Dereva</h4>
+      <input id="newDriverName" placeholder="Jina" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+      <input id="newDriverPhone" placeholder="Simu" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+      <select id="newDriverRegion" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px"></select>
+      <input id="newDriverPass" placeholder="Password ya Dereva" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+      <button class="btn-primary" onclick="addDriver()">Ongeza</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-customers">
+  <h2>👥 Wateja</h2>
+  <div class="admin-card"><div id="customersList"></div></div>
+</div>
+
+<div class="page" id="page-messages">
+  <h2>💬 Ujumbe Kutoka kwa Wateja</h2>
+  <div class="admin-card"><div id="messagesInbox"></div></div>
+</div>
+
+<div class="page" id="page-settings">
+  <h2>⚙️ Mipangilio ya Mgahawa</h2>
+  <div class="admin-card">
+    <h3>🏪 Maelezo ya Mgahawa</h3>
+    <input id="restName" placeholder="Jina" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <input id="restAddress" placeholder="Anwani" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <input id="restPhone" placeholder="Simu" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <input id="restEmail" placeholder="Email" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <input id="restHours" placeholder="Masaa" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <button class="btn-primary" onclick="saveRestaurant()">Hifadhi</button>
+  </div>
+  <div class="admin-card">
+    <h3>📱 Namba za Malipo</h3>
+    <div id="payNumbersList"></div>
+  </div>
+  <div class="admin-card">
+    <h3>🔑 Badilisha Password ya Admin</h3>
+    <input id="newAdminPass" type="password" placeholder="Password mpya" style="width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px">
+    <button class="btn-primary" onclick="changeAdminPass()">Badilisha Password</button>
+  </div>
+</div>
+
+</main>
+
+<div class="modal" id="loginModal"><div class="modal-content">
+  <h2 style="color:#1a1a2e;margin-bottom:15px;text-align:center">🔒 Admin Login</h2>
+  <div class="warning-box" style="background:#fff3cd;border-left:4px solid #ffc107;padding:10px;font-size:.82rem;color:#856404;margin-bottom:12px;border-radius:4px">Weka password yako.</div>
+  <input id="loginPass" type="password" placeholder="Password" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin-bottom:12px">
+  <button class="btn-primary" style="width:100%" onclick="doLogin()">Ingia</button>
+</div></div>
+
+<div class="modal" id="threadModal"><div class="modal-content" style="max-width:550px;padding:0;overflow:hidden">
+  <div id="threadContent"></div>
+</div></div>
+
+<div class="modal" id="assignModal"><div class="modal-content">
+  <button class="modal-close" onclick="closeAssign()">×</button>
+  <h3 style="color:#1a1a2e">🛵 Chagua Dereva</h3>
+  <p id="assignOrderInfo" style="margin:12px 0;font-size:.9rem;color:#666"></p>
+  <div id="freeDriversList"></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBt-h3bPIUj78mWzJcP1oXTCMS-av2SwZs",
+  authDomain: "baraka-restaurant-eaf8e.firebaseapp.com",
+  databaseURL: "https://baraka-restaurant-eaf8e-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "baraka-restaurant-eaf8e",
+  storageBucket: "baraka-restaurant-eaf8e.firebasestorage.app",
+  messagingSenderId: "76523267410",
+  appId: "1:76523267410:web:f53dea600dd8fbb70a868b",
+  measurementId: "G-LEVVQP7SM7"
+};
+
+firebase.initializeApp(firebaseConfig);
+const DB = firebase.database();
+const R = (path) => DB.ref(path);
+
+const MIKOA = ["Arusha","Dar es Salaam","Dodoma","Geita","Iringa","Kagera","Katavi","Kigoma","Kilimanjaro","Lindi","Manyara","Mara","Mbeya","Morogoro","Mtwara","Mwanza","Njombe","Pemba Kaskazini","Pemba Kusini","Pwani","Rukwa","Ruvuma","Shinyanga","Simiyu","Singida","Songwe","Tabora","Tanga","Unguja Kaskazini","Unguja Kusini","Unguja Mjini Magharibi"];
+
+const DEFAULT_PAY_NUMBERS = [
+  {id:"halotel", provider:"Halotel (HaloPesa)", number:"0639121575", name:"BARAKA M JUMA", display:"BARAKA RESTAURANT"},
+  {id:"vodacom", provider:"M-Pesa (Vodacom)", number:"0743721575", name:"BARAKA M JUMA", display:"BARAKA RESTAURANT"},
+  {id:"mix", provider:"Mix by Yas", number:"0716964058", name:"BARAKA M JUMA", display:"BARAKA RESTAURANT"},
+  {id:"airtel", provider:"Airtel Money", number:"0691772761", name:"BARAKA M JUMA", display:"BARAKA RESTAURANT"}
+];
+
+const DEFAULT_DELIVERY_ZONES = {
+  zone_local: {name:"Mwanza Jijini", cost:2000, regions:["Mwanza"]},
+  zone_near: {name:"Mikoa Jirani", cost:5000, regions:["Geita","Simiyu","Shinyanga","Mara","Kagera"]},
+  zone_mid: {name:"Mikoa ya Kati", cost:8000, regions:["Arusha","Dodoma","Tabora","Singida","Kigoma","Manyara","Kilimanjaro"]},
+  zone_far: {name:"Mikoa Mbali", cost:12000, regions:["Dar es Salaam","Mbeya","Iringa","Njombe","Songwe","Rukwa","Katavi","Ruvuma","Lindi","Mtwara","Morogoro","Pwani","Tanga","Pemba Kaskazini","Pemba Kusini","Unguja Kaskazini","Unguja Kusini","Unguja Mjini Magharibi"]}
+};
+
+const DEFAULT_MENU = {
+  "Wali & Ugali":[{id:1,name:"Wali Maharage",price:2500,desc:"Wali na maharage ya nazi"},{id:2,name:"Ugali Samaki",price:5000,desc:"Ugali na samaki"},{id:3,name:"Ugali Nyama",price:4500,desc:"Ugali na nyama"}],
+  "Vitafunwa":[{id:4,name:"Chips Mayai",price:3500,desc:"Chips na mayai"},{id:5,name:"Mishkaki",price:1000,desc:"Mishkaki ya nyama"},{id:6,name:"Kachori",price:500,desc:"Kachori za viazi"}],
+  "Wali Mahususi":[{id:7,name:"Pilau Kuku",price:7000,desc:"Pilau na kuku"},{id:8,name:"Biryani",price:8000,desc:"Biryani ya nyama"},{id:9,name:"Wali Nazi Samaki",price:6000,desc:"Wali wa nazi na samaki"}],
+  "Vinywaji":[{id:10,name:"Soda",price:1000,desc:"Coca, Fanta, Sprite"},{id:11,name:"Juice ya Embe",price:2000,desc:"Juice fresh"},{id:12,name:"Maji",price:500,desc:"Maji ya chupa"}]
+};
+
+const DEFAULT_RESTAURANT = {name:"BARAKA RESTAURANT", address:"Ilemela, Mwanza", phone:"0795271575", email:"bjuma5644@gmail.com", hours:"11:00 AM - 11:00 PM"};
+
+let MENU_DATA = DEFAULT_MENU;
+let ORDERS_DATA = {};
+let CUSTOMERS_DATA = {};
+let DRIVERS_DATA = {};
+let MESSAGES_DATA = {};
+let EXPENSES_DATA = {};
+let CONFIG = { restaurant: DEFAULT_RESTAURANT, deliveryZones: DEFAULT_DELIVERY_ZONES, payNumbers: DEFAULT_PAY_NUMBERS };
+let PHOTOS = {};
+
+let currentUser = JSON.parse(localStorage.getItem("baraka_admin_session") || "null");
+let assignTarget = null;
+
+function saveSession(s){ s ? localStorage.setItem("baraka_admin_session", JSON.stringify(s)) : localStorage.removeItem("baraka_admin_session"); }
+function isAdmin(){ return currentUser && currentUser.type === "admin"; }
+
+function initFirebase(){
+  R('menu').on('value', s => { if(!s.exists()){ R('menu').set(DEFAULT_MENU); return; } MENU_DATA = s.val(); if(isAdmin()) renderAdminMenu(); });
+  R('orders').on('value', s => { ORDERS_DATA = s.val() || {}; if(isAdmin()){ renderPOS(); renderSales(); } });
+  R('customers').on('value', s => { CUSTOMERS_DATA = s.val() || {}; if(isAdmin()) renderCustomers(); });
+  R('drivers').on('value', s => { if(!s.exists()) return; DRIVERS_DATA = s.val(); if(isAdmin()) renderDeliveryAdmin(); });
+  R('messages').on('value', s => { MESSAGES_DATA = s.val() || {}; if(isAdmin()) renderMessagesInbox(); });
+  R('expenses').on('value', s => { EXPENSES_DATA = s.val() || {}; if(isAdmin()) renderSales(); });
+  R('config').on('value', s => {
+    const v = s.val() || {};
+    if(!v.payNumbers) { R('config/payNumbers').set(DEFAULT_PAY_NUMBERS); }
+    if(!v.deliveryZones) { R('config/deliveryZones').set(DEFAULT_DELIVERY_ZONES); }
+    if(!v.restaurant) { R('config/restaurant').set(DEFAULT_RESTAURANT); }
+    if(!v.adminPassword) { R('config/adminPassword').set("Baraka@2025"); }
+    CONFIG.restaurant = v.restaurant || DEFAULT_RESTAURANT;
+    CONFIG.deliveryZones = v.deliveryZones || DEFAULT_DELIVERY_ZONES;
+    CONFIG.payNumbers = v.payNumbers || DEFAULT_PAY_NUMBERS;
+    CONFIG.adminPassword = v.adminPassword || "Baraka@2025";
+    if(isAdmin()) { renderSettings(); }
+  });
+  R('foodPhotos').on('value', s => { PHOTOS = s.val() || {}; if(isAdmin()) renderAdminMenu(); });
+}
+
+function saveOrder(order){ R('orders/' + order.order_number).set(order); }
+function saveCustomer(c){ R('customers/' + c.phone).set(c); }
+function saveDriver(d){ R('drivers/' + d.id).set(d); }
+function saveMenu(m){ R('menu').set(m); }
+function saveMessage(m){ R('messages').push(m); }
+function saveRestaurantData(r){ R('config/restaurant').set(r); }
+function saveZones(z){ R('config/deliveryZones').set(z); }
+function savePayNumbers(p){ R('config/payNumbers').set(p); }
+function savePhoto(id, data){ R('foodPhotos/' + id).set(data); }
+
+function getOrders(){ return Object.values(ORDERS_DATA).sort((a,b)=> new Date(b.created_at) - new Date(a.created_at)); }
+function loadMenu(){ return MENU_DATA; }
+function loadCustomers(){ return Object.values(CUSTOMERS_DATA); }
+function loadDrivers(){ return Object.values(DRIVERS_DATA); }
+function loadRestaurant(){ return CONFIG.restaurant; }
+function loadDeliveryZones(){ return CONFIG.deliveryZones; }
+function loadPayNumbers(){ return CONFIG.payNumbers; }
+function getFoodPhotos(){ return PHOTOS; }
+function getMessages(){ return Object.entries(MESSAGES_DATA).map(([k,v])=>({...v, _key:k})); }
+function getExpenses(){ return Object.entries(EXPENSES_DATA).map(([k,v])=>({...v, _key:k})); }
+
+function showToast(msg, isError=false){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = "toast show" + (isError ? " error" : "");
+  setTimeout(() => t.className = "toast", 3000);
+}
+
+function avatarSVG(name, color="#1a1a2e"){
+  const initials = name.split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="${color}"/><text x="50" y="55" text-anchor="middle" fill="white" font-size="38" font-family="Arial" font-weight="bold">${initials}</text></svg>`;
+  return "data:image/svg+xml;base64," + btoa(svg);
+}
+
+// ============ LOGIN & AUTH ============
+function doLogin(){
+  const pass = document.getElementById("loginPass").value.trim();
+  const correctPass = CONFIG.adminPassword || "Baraka@2025";
+  if(pass !== correctPass) return showToast("Password si sahihi", true);
+  currentUser = {type:"admin", id:"admin"}; saveSession(currentUser);
+  document.getElementById("loginModal").classList.remove("show");
+  showToast("✅ Karibu Admin!"); initAdminUI();
+}
+
+function logout(){
+  if(!confirm("Toka?")) return;
+  currentUser = null; saveSession(null);
+  document.getElementById("loginModal").classList.add("show");
+  showToast("Umetoka");
+}
+
+function initAdminUI(){
+  if(!isAdmin()){ document.getElementById("loginModal").classList.add("show"); return; }
+  document.getElementById("loginModal").classList.remove("show");
+  renderAdminMenu(); renderPOS(); renderSales(); renderCustomers(); renderDeliveryAdmin(); renderMessagesInbox(); renderSettings();
+}
+
+// ============ NAV ============
+document.querySelectorAll("nav button[data-page]").forEach(btn=>{
+  btn.onclick=()=>{
+    if(!isAdmin()){ document.getElementById("loginModal").classList.add("show"); return; }
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    document.getElementById("page-"+btn.dataset.page).classList.add("active");
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    if(btn.dataset.page==="pos") renderPOS();
+    if(btn.dataset.page==="sales") renderSales();
+    if(btn.dataset.page==="menu") renderAdminMenu();
+    if(btn.dataset.page==="delivery") renderDeliveryAdmin();
+    if(btn.dataset.page==="customers") renderCustomers();
+    if(btn.dataset.page==="messages") renderMessagesInbox();
+    if(btn.dataset.page==="settings") renderSettings();
+  }
+});
+
+// ============ POS (ODA) ============
+function renderPOS(){
+  if(!isAdmin()) return;
+  const orders = getOrders();
+  const list = document.getElementById("posList");
+  if(!orders.length){ list.innerHTML = '<p style="color:#888;text-align:center;padding:40px">Hakuna oda.</p>'; return; }
+  list.innerHTML = orders.map(o=>`
+    <div class="pos-card ${o.status==="completed"?"completed":""} ${o.payment_status!=="paid"?"unpaid":""}">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div style="flex:1">
+          <b style="color:#1a1a2e;font-size:1.05rem">${o.order_number}</b>
+          <p>👤 ${o.customer_name} · 📞 ${o.phone}</p>
+          <p style="color:#666;font-size:.85rem">📍 ${o.region}, ${o.district}, ${o.street}</p>
+          <p style="color:#666;font-size:.85rem">📌 ${o.landmark||"-"}</p>
+          <p style="color:#666;font-size:.85rem">🍽️ ${o.items.map(i=>`${i.name}×${i.qty}`).join(", ")}</p>
+          <p style="font-size:.85rem;color:${o.payment_status==="paid"?"#4caf50":"#c41e3a"};font-weight:bold">
+            💳 ${o.payment_status==="paid"?"✅":"⏳"} ${o.payment_method} ${o.payment_number||""}
+            ${o.payment_txn_id?`<br>🔢 Txn: <b>${o.payment_txn_id}</b>`:""}
+          </p>
+          ${o.driver_name?`<p style="color:#1a1a2e;font-size:.85rem"><b>🛵 ${o.driver_name}</b> (${o.driver_phone})</p>`:""}
+        </div>
+        <div><span class="status-badge status-${o.status}">${o.status}</span></div>
+      </div>
+      <div class="pos-actions">
+        ${o.payment_status!=="paid"?`<button class="bg-green" onclick="verifyPayment('${o.order_number}')">✅ Thibitisha Malipo</button>`:""}
+        <button class="bg-blue" onclick="setStatus('${o.order_number}','preparing')">👨‍🍳 Inapikwa</button>
+        <button class="bg-purple" onclick="setStatus('${o.order_number}','ready')">✅ Tayari</button>
+        ${!o.driver_id?`<button class="bg-orange" onclick="openAssign('${o.order_number}')">🛵 Assign</button>`:""}
+        <button class="bg-gray" onclick="setStatus('${o.order_number}','completed')">🎉 Imekamilika</button>
+        <button class="bg-red" onclick="deleteOrder('${o.order_number}')">🗑️ Futa</button>
+      </div>
+    </div>`).join("");
+}
+
+function verifyPayment(num){
+  const o = ORDERS_DATA[num]; if(!o) return;
+  o.payment_status = "paid"; o.status = "preparing";
+  o.notifications = o.notifications || [];
+  o.notifications.push({text:"✅ Malipo yamethibitishwa! Oda inapikwa sasa. 👨‍🍳", created_at:new Date().toISOString(), seen:false});
+  saveOrder(o); showToast("✅ Malipo yamethibitishwa");
+}
+
+function setStatus(num, s){
+  const o = ORDERS_DATA[num]; if(!o) return;
+  o.status = s;
+  o.notifications = o.notifications || [];
+  if(s==="preparing") o.notifications.push({text:"Oda inapikwa! 👨‍🍳", created_at:new Date().toISOString(), seen:false});
+  if(s==="ready") o.notifications.push({text:"Oda tayari! Inasubiri dereva. ✅", created_at:new Date().toISOString(), seen:false});
+  if(s==="completed"){
+    o.notifications.push({text:"Oda imekamilika! Asante 🎉", created_at:new Date().toISOString(), seen:false});
+    if(o.driver_id){ const d = DRIVERS_DATA[o.driver_id]; if(d){ d.status="free"; d.currentOrder=null; saveDriver(d); } }
+  }
+  saveOrder(o); showToast(`Oda ${num} → ${s}`);
+}
+
+function deleteOrder(num){
+  if(!confirm("Futa oda hii?")) return;
+  R('orders/' + num).remove(); showToast("🗑️ Imefutwa");
+}
+
+// ============ ASSIGN DRIVER ============
+function openAssign(orderNum){
+  assignTarget = orderNum;
+  const free = loadDrivers().filter(d=>d.status==="free");
+  document.getElementById("assignOrderInfo").textContent = "Oda: "+orderNum;
+  const list = document.getElementById("freeDriversList");
+  if(!free.length){ list.innerHTML = '<p style="color:#c41e3a">Hakuna dereva huru.</p>'; }
+  else list.innerHTML = free.map(d=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee">
+      <img src="${d.photo||avatarSVG(d.name)}" style="width:45px;height:45px;border-radius:50%;object-fit:cover">
+      <div style="flex:1"><b>${d.name}</b><br><small>${d.phone} · ${d.region}</small></div>
+      <button class="btn-sm btn-save" onclick="assignDriver(${d.id})">Chagua</button>
+    </div>`).join("");
+  document.getElementById("assignModal").classList.add("show");
+}
+
+function closeAssign(){document.getElementById("assignModal").classList.remove("show")}
+
+function assignDriver(driverId){
+  const o = ORDERS_DATA[assignTarget]; const d = DRIVERS_DATA[driverId];
+  if(!o||!d) return;
+  o.driver_id = d.id; o.driver_name = d.name; o.driver_phone = d.phone; o.status = "on_the_way";
+  o.notifications = o.notifications || [];
+  o.notifications.push({text:`🛵 Oda iko njiani! Dereva ${d.name} anakuja. Simu: ${d.phone}`, created_at:new Date().toISOString(), seen:false});
+  saveOrder(o); d.status = "busy"; d.currentOrder = o.order_number; saveDriver(d);
+  closeAssign(); showToast(`✅ ${o.order_number} → ${d.name}`);
+}
+
+// ============ SALES & EXPENSES ============
+function renderSales(){
+  if(!isAdmin()) return;
+  const orders = getOrders();
+  const paidOrders = orders.filter(o=>o.payment_status === "paid");
+  const totalSales = paidOrders.reduce((sum,o)=>sum+o.total,0);
+  document.getElementById("totalSales").textContent = "TZS " + totalSales.toLocaleString();
+  document.getElementById("paidOrders").textContent = paidOrders.length;
+
+  const expenses = getExpenses();
+  const totalExpenses = expenses.reduce((sum,e)=>sum+e.amount,0);
+  const profit = totalSales - totalExpenses;
+  document.getElementById("totalProfit").textContent = "TZS " + profit.toLocaleString();
+
+  document.getElementById("expensesList").innerHTML = expenses.length ? expenses.map(e=>`
+    <div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #eee">
+      <div><b>${e.desc}</b><br><small style="color:#888">${new Date(e.created_at).toLocaleString("sw-TZ")}</small></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="color:#c62828;font-weight:bold">- TZS ${e.amount.toLocaleString()}</span>
+        <button class="btn-sm btn-del" onclick="deleteExpense('${e._key}')">Futa</button>
+      </div>
+    </div>`).join("") : '<p style="color:#888">Hakuna gharama bado.</p>';
+}
+
+function addExpense(){
+  const desc = document.getElementById("expDesc").value.trim();
+  const amount = parseFloat(document.getElementById("expAmount").value);
+  if(!desc || !amount || amount<=0) return showToast("Jaza sehemu", true);
+  R('expenses').push({ desc, amount, created_at: new Date().toISOString() });
+  document.getElementById("expDesc").value=""; document.getElementById("expAmount").value="";
+  showToast("✅ Gharama imeongezwa");
+}
+
+function deleteExpense(key){
+  if(!confirm("Futa gharama hii?")) return;
+  R('expenses/' + key).remove(); showToast("Imefutwa");
+}
+
+// ============ MENU ============
+function renderAdminMenu(){
+  if(!isAdmin()) return;
+  const MENU=MENU_DATA;
+  document.getElementById("newFoodCat").innerHTML = Object.keys(MENU).map(c=>`<option>${c}</option>`).join("");
+  document.getElementById("foodManageList").innerHTML = Object.entries(MENU).map(([cat,items])=>`
+    <div style="margin-bottom:15px">
+      <h4 style="color:#1a1a2e;margin-bottom:8px">📂 ${cat}</h4>
+      ${items.map(i=>`
+        <div style="display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #eee;flex-wrap:wrap">
+          <div style="flex:1;min-width:150px"><b>${i.name}</b></div>
+          <input type="number" value="${i.price}" id="price_${i.id}" style="width:100px;padding:5px;border:1px solid #ccc;border-radius:5px">
+          <button class="btn-sm btn-save" onclick="updateFoodPrice(${i.id},'${cat}')">Hifadhi</button>
+          <button class="btn-sm btn-del" onclick="deleteFood(${i.id},'${cat}')">Futa</button>
+        </div>`).join("")}
+    </div>`).join("");
+
+  const photos=getFoodPhotos();
+  const foods=Object.values(MENU).flat();
+  document.getElementById("foodUploads").innerHTML=foods.map(f=>`
+    <div class="upload-row">
+      <img src="${photos[f.id]||avatarSVG(f.name,'#c41e3a')}">
+      <div class="info"><b>${f.name}</b></div>
+      <label class="file-label">📷<input type="file" accept="image/*" onchange="uploadFoodPhoto(${f.id},this)"></label>
+    </div>`).join("");
+}
+
+function addFood(){
+  const name=document.getElementById("newFoodName").value.trim();
+  const price=parseFloat(document.getElementById("newFoodPrice").value);
+  const desc=document.getElementById("newFoodDesc").value.trim();
+  const cat=document.getElementById("newFoodCat").value;
+  if(!name||!price||price<=0||!cat) return showToast("Jaza sehemu",true);
+  const MENU=MENU_DATA;
+  if(!MENU[cat]) MENU[cat]=[];
+  MENU[cat].push({id:Date.now(), name, price, desc});
+  saveMenu(MENU);
+  ["newFoodName","newFoodPrice","newFoodDesc"].forEach(id=>document.getElementById(id).value="");
+  showToast("✅ Kimeongezwa");
+}
+
+function addNewCategory(){
+  const name=prompt("Jina la kundi:");
+  if(!name||!name.trim())return;
+  const MENU=MENU_DATA;
+  if(MENU[name.trim()])return showToast("Kipo",true);
+  MENU[name.trim()]=[];
+  saveMenu(MENU); showToast("✅ Kundi limeongezwa");
+}
+
+function updateFoodPrice(id,cat){
+  const newPrice=parseFloat(document.getElementById("price_"+id).value);
+  if(!newPrice||newPrice<=0) return showToast("Bei si sahihi",true);
+  const MENU=MENU_DATA;
+  const item=MENU[cat].find(i=>i.id===id);
+  if(item){item.price=newPrice;saveMenu(MENU);showToast("✅ Bei imebadilishwa");}
+}
+
+function deleteFood(id,cat){
+  if(!confirm("Futa chakula?"))return;
+  const MENU=MENU_DATA;
+  MENU[cat]=MENU[cat].filter(i=>i.id!==id);
+  saveMenu(MENU); R('foodPhotos/'+id).remove(); showToast("Kimefutwa");
+}
+
+function resizeImage(file,maxW=400,quality=0.7){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const c=document.createElement("canvas");
+        const sc=Math.min(1,maxW/img.width); c.width=img.width*sc;c.height=img.height*sc;
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        resolve(c.toDataURL("image/jpeg",quality));
+      };
+      img.onerror=reject;img.src=e.target.result;
+    };
+    reader.onerror=reject;reader.readAsDataURL(file);
+  });
+}
+
+async function uploadFoodPhoto(id,input){
+  const file=input.files[0];if(!file)return;
+  try{
+    const data=await resizeImage(file);
+    savePhoto(id,data);showToast("✅");renderAdminMenu();
+  }catch(e){showToast("Imeshindwa",true);}
+}
+
+// ============ DELIVERY ============
+function renderDeliveryAdmin(){
+  if(!isAdmin()) return;
+  const zones = loadDeliveryZones();
+  document.getElementById("deliveryZonesList").innerHTML = Object.entries(zones).map(([key,z])=>`
+    <div style="display:flex;gap:8px;padding:8px;border-bottom:1px solid #eee;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px"><b>${z.name}</b><br><small style="color:#888">${z.regions.join(", ")}</small></div>
+      <input type="number" value="${z.cost}" id="zone_${key}" style="width:120px;padding:5px;border:1px solid #ccc;border-radius:5px">
+      <button class="btn-sm btn-save" onclick="updateZoneCost('${key}')">Hifadhi</button>
+    </div>`).join("");
+
+  const drivers=loadDrivers();
+  document.getElementById("deliveryAdmin").innerHTML=drivers.map(d=>`
+    <div class="upload-row">
+      <img src="${d.photo||avatarSVG(d.name)}">
+      <div class="info"><b>${d.name}</b> <span class="status-badge ${d.status==="free"?"status-completed":"status-pending"}" style="font-size:.7rem">${d.status==="free"?"Huru":"Kazini"}</span><br><small>${d.phone} · ${d.region}</small></div>
+      <button class="btn-sm btn-del" onclick="deleteDriver(${d.id})">Futa</button>
+    </div>`).join("");
+  document.getElementById("newDriverRegion").innerHTML='<option value="">-- Mkoa --</option>'+MIKOA.map(r=>`<option>${r}</option>`).join("");
+}
+
+function updateZoneCost(key){
+  const val = parseFloat(document.getElementById("zone_"+key).value);
+  if(!val||val<0) return showToast("Bei si sahihi",true);
+  const zones = loadDeliveryZones(); zones[key].cost = val;
+  saveZones(zones); showToast("✅ Imebadilishwa");
+}
+
+function deleteDriver(id){
+  if(!confirm("Futa dereva?"))return;
+  R('drivers/'+id).remove(); showToast("Amefutwa");
+}
+
+function addDriver(){
+  const name=document.getElementById("newDriverName").value.trim();
+  const phone=document.getElementById("newDriverPhone").value.trim();
+  const region=document.getElementById("newDriverRegion").value;
+  const pass=document.getElementById("newDriverPass").value.trim();
+  if(!name||!phone||!region||!pass)return showToast("Jaza sehemu",true);
+  const drivers=loadDrivers();
+  if(drivers.find(d=>d.phone===phone))return showToast("Namba ipo",true);
+  const newId = Date.now();
+  saveDriver({id:newId,name,phone,region,password:pass,photo:null,status:"free",currentOrder:null});
+  ["newDriverName","newDriverPhone","newDriverPass"].forEach(id=>document.getElementById(id).value="");
+  showToast("✅ Dereva ameongezwa");
+}
+
+// ============ CUSTOMERS ============
+function renderCustomers(){
+  if(!isAdmin()) return;
+  const custs = loadCustomers();
+  const el = document.getElementById("customersList");
+  if(!custs.length){el.innerHTML='<p style="color:#888">Hakuna wateja.</p>';}
+  else {
+    el.innerHTML = custs.map(c=>`
+      <div class="upload-row">
+        <div class="info"><b>${c.name}</b><br><small>📞 ${c.phone} · 📍 ${c.region}</small></div>
+        <button class="btn-sm btn-edit" onclick="resetCustomerPass('${c.phone}')">🔑 Reset Password</button>
+        <button class="btn-sm btn-del" onclick="deleteCustomer('${c.phone}')">🗑️ Futa</button>
+      </div>`).join("");
+  }
+}
+
+function resetCustomerPass(phone){
+  const c = CUSTOMERS_DATA[phone]; if(!c) return;
+  const np = prompt(`Password mpya kwa ${c.name}:`);
+  if(!np||np.length<4) return showToast("4+ herufi",true);
+  c.password = np.trim(); saveCustomer(c); showToast("✅ Imebadilishwa");
+}
+
+function deleteCustomer(phone){
+  if(!confirm("Futa mteja?")) return;
+  R('customers/' + phone).remove(); showToast("Amefutwa");
+}
+
+// ============ MESSAGES ============
+function renderMessagesInbox(){
+  if(!isAdmin()) return;
+  const msgs = getMessages();
+  const el = document.getElementById("messagesInbox");
+  if(!msgs.length){el.innerHTML='<p style="color:#888">Hakuna ujumbe.</p>';return;}
+  const byCustomer = {};
+  msgs.forEach(m=>{
+    if(!byCustomer[m.customer_phone]) byCustomer[m.customer_phone] = {name:m.customer_name,phone:m.customer_phone,messages:[]};
+    byCustomer[m.customer_phone].messages.push(m);
+  });
+  el.innerHTML = Object.entries(byCustomer).map(([phone,data])=>{
+    const unread = data.messages.filter(m=>m.from==="customer" && !m.read_by_admin).length;
+    const last = data.messages[data.messages.length-1];
+    return `
+      <div class="msg-thread ${unread?"unread":""}" onclick="openThread('${phone}')" style="cursor:pointer">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b>👤 ${data.name}</b>
+          ${unread?`<span style="background:#ff9800;color:#fff;padding:2px 8px;border-radius:10px;font-size:.7rem">${unread} mpya</span>`:""}
+        </div>
+        <p style="font-size:.85rem"><b>${last.from==="customer"?"Mteja":"Wewe"}:</b> ${last.text.slice(0,60)}...</p>
+      </div>`;
+  }).join("");
+}
+
+let activeThread = null;
+function openThread(phone){
+  activeThread = phone;
+  const msgs = getMessages().filter(m=>m.customer_phone===phone);
+  const c = msgs[0]; if(!c) return;
+  const all = getMessages();
+  all.forEach(m=>{if(m.customer_phone===phone && m.from==="customer" && !m.read_by_admin){ R('messages/'+m._key+'/read_by_admin').set(true);}});
+  
+  document.getElementById("threadContent").innerHTML = `
+    <div style="background:#1a1a2e;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center">
+      <div><b>💬 ${c.customer_name}</b></div>
+      <button onclick="closeThreadModal()" style="background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer">×</button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:15px;background:#fafafa;max-height:60vh" id="threadBox">
+      ${msgs.map(m=>`
+        <div style="padding:10px 14px;border-radius:12px;margin-bottom:10px;max-width:80%;background:${m.from==="customer"?"#1a1a2e":"#e9ecef"};color:${m.from==="customer"?"#fff":"#333"};margin-left:${m.from==="customer"?"auto":"0"}">${m.text}</div>`).join("")}
+    </div>
+    <div style="padding:10px;border-top:1px solid #eee;display:flex;gap:6px">
+      <input id="adminReplyInput" placeholder="Jibu..." style="flex:1;padding:10px;border:1px solid #ccc;border-radius:20px">
+      <button onclick="sendAdminReply()" class="btn-primary">Tuma</button>
+    </div>`;
+  document.getElementById("threadModal").classList.add("show");
+  setTimeout(()=>{const b=document.getElementById("threadBox");if(b)b.scrollTop=b.scrollHeight;},50);
+}
+
+function closeThreadModal(){
+  document.getElementById("threadModal").classList.remove("show");
+  activeThread=null; renderMessagesInbox();
+}
+
+function sendAdminReply(){
+  if(!activeThread) return;
+  const inp = document.getElementById("adminReplyInput");
+  const text = inp.value.trim(); if(!text) return;
+  const thread = getMessages().filter(m=>m.customer_phone===activeThread)[0];
+  saveMessage({customer_phone:activeThread,customer_name:thread?thread.customer_name:"",from:"restaurant",text, created_at:new Date().toISOString(),read_by_admin:true,read_by_customer:false});
+  inp.value=""; closeThreadModal(); openThread(activeThread);
+  showToast("✅ Ujumbe umetumwa");
+}
+
+// ============ SETTINGS ============
+function renderSettings(){
+  if(!isAdmin()) return;
+  const r=loadRestaurant();
+  document.getElementById("restName").value=r.name;
+  document.getElementById("restAddress").value=r.address;
+  document.getElementById("restPhone").value=r.phone;
+  document.getElementById("restEmail").value=r.email||"";
+  document.getElementById("restHours").value=r.hours;
+
+  const nums = loadPayNumbers();
+  document.getElementById("payNumbersList").innerHTML = nums.map(n=>`
+    <div class="upload-row">
+      <div class="info"><b>${n.provider}</b><br><small>📱 ${n.number} · ${n.name}</small></div>
+      <input type="text" value="${n.number}" id="paynum_${n.id}" style="width:140px;padding:5px;border:1px solid #ccc;border-radius:5px">
+      <button class="btn-sm btn-save" onclick="updatePayNumber('${n.id}')">Hifadhi</button>
+    </div>`).join("");
+}
+
+function updatePayNumber(id){
+  const val = document.getElementById("paynum_"+id).value.trim();
+  if(!val) return showToast("Weka namba",true);
+  const nums = loadPayNumbers(); const n = nums.find(x=>x.id===id);
+  if(n){n.number=val;savePayNumbers(nums);showToast("✅ Namba imebadilishwa");}
+}
+
+function saveRestaurant(){
+  saveRestaurantData({
+    name:document.getElementById("restName").value.trim(),
+    address:document.getElementById("restAddress").value.trim(),
+    phone:document.getElementById("restPhone").value.trim(),
+    email:document.getElementById("restEmail").value.trim(),
+    hours:document.getElementById("restHours").value.trim()
+  });
+  showToast("✅");
+}
+
+function changeAdminPass(){
+  const newP = document.getElementById("newAdminPass").value.trim();
+  if(newP.length < 4) return showToast("Password iwe herufi 4+", true);
+  R('config/adminPassword').set(newP);
+  document.getElementById("newAdminPass").value = "";
+  showToast("✅ Password imebadilishwa kikamilifu!");
+}
+
+// ============ INIT ============
+function init(){
+  initFirebase();
+  if(isAdmin()){ initAdminUI(); }
+  else { document.getElementById("loginModal").classList.add("show"); }
+}
+init();
+</script>
+</body>
+</html>
