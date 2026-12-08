@@ -47,12 +47,6 @@ h2{color:#8b0000;margin-bottom:15px}
 .btn-pay{width:100%;background:linear-gradient(135deg,#8b0000,#c41e3a);color:#fff;border:none;padding:12px;border-radius:8px;font-size:1rem;font-weight:bold;cursor:pointer;margin-top:8px}
 .cart-fab{position:fixed;bottom:25px;right:25px;background:#8b0000;color:#fff;border:none;width:64px;height:64px;border-radius:50%;font-size:1.6rem;cursor:pointer;box-shadow:0 4px 15px rgba(139,0,0,.4);z-index:150}
 .cart-fab .badge{position:absolute;top:-3px;right:-3px;background:#ffd700;color:#8b0000;border-radius:50%;width:24px;height:24px;font-size:.75rem;font-weight:bold;display:flex;align-items:center;justify-content:center}
-.delivery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px}
-.delivery-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:center;position:relative}
-.delivery-photo{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #8b0000;margin-bottom:10px}
-.status-dot{position:absolute;top:15px;right:15px;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:bold;color:#fff}
-.dot-free{background:#4caf50}.dot-busy{background:#ff9800}
-.call-btn{display:inline-block;background:#4caf50;color:#fff;padding:8px 16px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:.9rem}
 .track-box{background:#fff;padding:25px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);max-width:650px;margin:0 auto}
 .track-box input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin-bottom:10px}
 .btn-primary{background:#8b0000;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:.9rem}
@@ -105,9 +99,6 @@ footer{background:#8b0000;color:#fff;padding:25px 20px;margin-top:30px}
 .order-history-item{background:#f9f4f0;padding:12px;border-radius:8px;margin-bottom:10px;border-left:4px solid #8b0000}
 .stars{color:#ffc107;font-size:1.5rem;user-select:none}
 .stars span{cursor:pointer;margin:0 3px}
-.msg-thread{background:#f9f4f0;padding:12px;border-radius:8px;margin-bottom:10px;border-left:4px solid #8b0000}
-.msg-thread.unread{border-left-color:#ff9800;background:#fff8e1}
-.msg-thread p{font-size:.88rem;margin:4px 0;line-height:1.4}
 .pay-method-card{background:#f9f4f0;border:2px solid #ddd;border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;transition:.2s}
 .pay-method-card.selected{border-color:#8b0000;background:#fff5f5;box-shadow:0 0 0 2px #8b0000}
 .pay-method-card b{color:#8b0000;font-size:.95rem}
@@ -746,7 +737,9 @@ function renderCustomerMessages(){
   const msgs = getMessages().filter(m=>m.customer_phone===currentUser.phone);
   const box = document.getElementById("customerMsgBox");
   const all = getMessages();
-  all.forEach(m=>{if(m.customer_phone===currentUser.phone && m.from==="restaurant" && !m.read_by_customer){ R('messages/'+m._key+'/read_by_customer').set(true);}});
+  let changed = false;
+  all.forEach(m=>{if(m.customer_phone===currentUser.phone && m.from==="restaurant" && !m.read_by_customer){ R('messages/'+m._key+'/read_by_customer').set(true); changed = true;}});
+  
   if(!msgs.length){ box.innerHTML='<div class="msg ai">Karibu! 👋 Tuma ujumbe hapa chini.</div>'; }
   else { box.innerHTML = msgs.map(m=>`<div class="msg ${m.from==="customer"?"user":"restaurant"}">${m.text}<small>${new Date(m.created_at).toLocaleString("sw-TZ")}</small></div>`).join(""); }
   box.scrollTop = box.scrollHeight;
@@ -786,21 +779,53 @@ function sendFloatChat(){
 
 function aiReply(msg){
   const m = msg.toLowerCase().trim(); const all = Object.values(MENU_DATA).flat(); const r = loadRestaurant();
-  if(/^(habari|hujambo|mambo|salama|shikamoo|hello|hi|hey|vipi|sasa|niaje)/.test(m) || m.includes("habari yako")){ return `Habari! 😊 Karibu Baraka Restaurant! Unaweza kuniuliza kuhusu:<br>🍽️ Menyu<br>🛵 Delivery<br>💳 Malipo<br>🕐 Masaa<br>😊`; }
-  if(m.includes("asante")||m.includes("shukrani")||m.includes("ahsante")||m.includes("thank")){ return "Karibu sana! 🙏"; }
-  if(m.includes("malalamiko")||m.includes("lalamiko")||m.includes("mbaya")){ return `Pole sana! 😔 Wasiliana nasi:<br>📞 <b>${r.phone}</b><br>✉️ <b>${r.email}</b>`; }
-  if(m.includes("muda")||m.includes("saa")||m.includes("mnafungua")){ return `🕐 Tunafungua: <b>${r.hours}</b><br>Delivery dakika 30-60.`; }
-  if(m.includes("mpo wapi")||m.includes("location")||m.includes("anwani")){ return `📍 Tupo: <b>${r.address}</b><br>📞 ${r.phone}`; }
+  
+  if(/^(habari|hujambo|mambo|salama|shikamoo|hello|hi|hey|vipi|sasa|niaje)/.test(m) || m.includes("habari yako")){ 
+    return `Habari! 😊 Karibu Baraka Restaurant! Unaweza kuniuliza kuhusu:<br>🍽️ Menyu<br>🛵 Delivery<br>💳 Malipo<br>🕐 Masaa<br>Au jambo lolote! 😊`; 
+  }
+  if(m.includes("asante")||m.includes("shukrani")||m.includes("ahsante")||m.includes("thank")){ return "Karibu sana! 🙏 Tunafurahi kukuhudumia."; }
+  if(m.includes("malalamiko")||m.includes("lalamiko")||m.includes("mbaya")||m.includes("sikufurahia")){ return `Pole sana! 😔 Tafadhali wasiliana nasi moja kwa moja ili tukusaidie:<br>📞 <b>${r.phone}</b><br>✉️ <b>${r.email}</b>`; }
+  if(m.includes("muda")||m.includes("saa")||m.includes("mnafungua")||m.includes("kufungua")){ return `🕐 Tunafungua: <b>${r.hours}</b><br>Delivery inachukua dakika 30-60.`; }
+  if(m.includes("mpo wapi")||m.includes("location")||m.includes("anwani")||m.includes("mnapatikana")){ return `📍 Tupo: <b>${r.address}</b><br>📞 ${r.phone}`; }
   if(m.includes("namba")||m.includes("simu")||m.includes("email")||m.includes("mawasiliano")){ return `📞 <b>${r.phone}</b><br>✉️ <b>${r.email}</b>`; }
-  if(m.includes("malipo")||m.includes("kulipa")||m.includes("mpesa")||m.includes("tigo")||m.includes("airtel")){ const nums = loadPayNumbers(); return `💳 Tunapokea malipo kupitia:<br>` + nums.map(n=>`📱 <b>${n.provider}</b>: ${n.number}`).join("<br>"); }
-  if(m.includes("delivery")||m.includes("kuletewa")){ const zones = loadDeliveryZones(); let txt = "🛵 <b>Delivery mikoa yote!</b><br><br>"; Object.values(zones).forEach(z=>{txt += `• ${z.name}: <b>TZS ${z.cost.toLocaleString()}</b><br>`;}); return txt; }
-  if(m.includes("bei")||m.includes("gharama")||m.includes("ngapi")||m.includes("price")){ const min = Math.min(...all.map(i=>i.price)); const max = Math.max(...all.map(i=>i.price)); return `💰 Bei: <b>TZS ${min.toLocaleString()} - ${max.toLocaleString()}</b><br>Angalia Menyu!`; }
-  if(m.includes("fuatilia")||m.includes("track")){ return `📦 Nenda ukurasa wa <b>Fuatilia</b>.`; }
-  const foodKeywords = {"kuku":["Pilau Kuku"],"samaki":["Ugali Samaki","Wali Nazi Samaki"],"nyama":["Ugali Nyama","Mishkaki","Biryani"],"wali":["Wali Maharage"],"ugali":["Ugali Samaki","Ugali Nyama"],"chips":["Chips Mayai"],"soda":["Soda"],"juice":["Juice ya Embe"],"maji":["Maji"],"kinywaji":["Soda","Juice ya Embe","Maji"],"nafuu": all.filter(i=>i.price<=2500).map(i=>i.name)};
-  let res = []; for(const [k,v] of Object.entries(foodKeywords)){if(m.includes(k)) res.push(...v);}
-  res = [...new Set(res)]; const matched = all.filter(i => res.includes(i.name));
-  if(matched.length){ let txt = "Nakupendekezea: 🍽️<br>"; matched.slice(0,6).forEach(i => {txt += `• <b>${i.name}</b> - TZS ${i.price.toLocaleString()}<br>`;}); return txt + "<br>Bofya 'Ongeza' kuagiza! 😊"; }
-  return `Samahani, sijakuelewa. 😅 Ninaweza kukusaidia kuhusu:<br>🍽️ Chakula<br>💰 Bei<br>🛵 Delivery<br>💳 Malipo<br>📞 ${r.phone}`;
+  if(m.includes("malipo")||m.includes("kulipa")||m.includes("mpesa")||m.includes("tigo")||m.includes("airtel")||m.includes("halopesa")){ 
+    const nums = loadPayNumbers(); 
+    return `💳 Tunapokea malipo kupitia:<br>` + nums.map(n=>`📱 <b>${n.provider}</b>: ${n.number}`).join("<br>"); 
+  }
+  if(m.includes("delivery")||m.includes("kuletewa")||m.includes("usafirishaji")){ 
+    const zones = loadDeliveryZones(); 
+    let txt = "🛵 <b>Delivery mikoa yote!</b><br><br>"; 
+    Object.values(zones).forEach(z=>{txt += `• ${z.name}: <b>TZS ${z.cost.toLocaleString()}</b><br>`;}); 
+    return txt; 
+  }
+  if(m.includes("bei")||m.includes("gharama")||m.includes("ngapi")||m.includes("price")||m.includes("shilingi")){ 
+    const min = Math.min(...all.map(i=>i.price)); 
+    const max = Math.max(...all.map(i=>i.price)); 
+    return `💰 Bei zetu ni: <b>TZS ${min.toLocaleString()} - ${max.toLocaleString()}</b><br>Angalia kwenye Menyu upate bei kamili!`; 
+  }
+  if(m.includes("fuatilia")||m.includes("track")||m.includes("oda yangu")){ return `📦 Nenda ukurasa wa <b>Fuatilia</b> na uweke namba yako ya oda.`; }
+  
+  const foodKeywords = {
+    "kuku":["Pilau Kuku"],"samaki":["Ugali Samaki","Wali Nazi Samaki"],"nyama":["Ugali Nyama","Mishkaki","Biryani"],
+    "wali":["Wali Maharage"],"ugali":["Ugali Samaki","Ugali Nyama"],"chips":["Chips Mayai"],"mayai":["Chips Mayai"],
+    "soda":["Soda"],"juice":["Juice ya Embe"],"maji":["Maji"],"kinywaji":["Soda","Juice ya Embe","Maji"],
+    "nafuu": all.filter(i=>i.price<=2500).map(i=>i.name),
+    "nile nini": all.filter(i=>i.price<=3500).map(i=>i.name),
+    "mnapika nini": all.map(i=>i.name)
+  };
+  
+  let res = []; 
+  for(const [k,v] of Object.entries(foodKeywords)){ if(m.includes(k)) res.push(...v); }
+  res = [...new Set(res)]; 
+  const matched = all.filter(i => res.includes(i.name));
+  
+  if(matched.length){ 
+    let txt = "Nakupendekezea hivi: 🍽️<br>"; 
+    matched.slice(0,6).forEach(i => {txt += `• <b>${i.name}</b> - TZS ${i.price.toLocaleString()}<br>`;}); 
+    return txt + "<br>Bofya 'Ongeza' kuagiza! 😊"; 
+  }
+  
+  return `Samahani, sijakuelewa vizuri. 😅 Ninaweza kukusaidia kuhusu:<br>🍽️ Chakula<br>💰 Bei<br>🛵 Delivery<br>💳 Malipo<br>📞 ${r.phone}`;
 }
 
 function pollNotifications(){
